@@ -1,0 +1,3089 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SQL-практика по учебной БД ВГУ: соединение таблиц без JOIN, JOIN и UNION. Теория и 40 задач с эталонными SQL-запросами.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SQL-практика">
+  <meta name="format-detection" content="telephone=no">
+  <title>SQL-практика: JOIN и UNION — теория и тренажёр</title>
+  <style>
+/* ==========================================================================
+   trainer.css — общий вид: теория + тест, светлая и тёмная темы
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 92px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  background:
+    radial-gradient(1100px 520px at 8% -8%, var(--bg-grad1), transparent 62%),
+    radial-gradient(900px 480px at 100% 0%, var(--bg-grad2), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+:root {
+  --bg: #f3f5fb;
+  --bg-grad1: rgba(79, 70, 229, .11);
+  --bg-grad2: rgba(14, 165, 164, .09);
+  --card: #ffffff;
+  --card-2: #f8f9fd;
+  --text: #182135;
+  --muted: #5a6780;
+  --line: #dce3ef;
+  --line-strong: #c5cfe2;
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-soft: #eef0ff;
+  --accent-ink: #3730a3;
+  --accent-contrast: #ffffff;
+  --teal: #0f7f80;
+  --teal-soft: #e6f7f5;
+  --ok: #15803d;
+  --ok-bg: #ecfdf3;
+  --ok-soft: #f6fdf9;
+  --ok-line: #86efac;
+  --warn: #a45a05;
+  --warn-bg: #fff8e6;
+  --warn-line: #f5cf7a;
+  --bad: #b91c1c;
+  --bad-bg: #fef2f2;
+  --bad-line: #fca5a5;
+  --shadow: 0 12px 32px rgba(24, 33, 53, .08);
+  --shadow-sm: 0 2px 10px rgba(24, 33, 53, .06);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --header-h: 68px;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0c111b;
+  --bg-grad1: rgba(124, 135, 255, .16);
+  --bg-grad2: rgba(45, 212, 191, .10);
+  --card: #151d2c;
+  --card-2: #1a2436;
+  --text: #e7edf9;
+  --muted: #9aa9c3;
+  --line: #2a364c;
+  --line-strong: #3c4b66;
+  --accent: #8f97ff;
+  --accent-strong: #abb1ff;
+  --accent-soft: #232b57;
+  --accent-ink: #c9ceff;
+  --accent-contrast: #0c111b;
+  --teal: #58d6cd;
+  --teal-soft: #113330;
+  --ok: #5fe08e;
+  --ok-bg: #112c1d;
+  --ok-soft: #0d2217;
+  --ok-line: #1d6b3c;
+  --warn: #f6c453;
+  --warn-bg: #2e2511;
+  --warn-line: #7d6017;
+  --bad: #fb8a8a;
+  --bad-bg: #2e1619;
+  --bad-soft: #241114;
+  --bad-line: #7f1d1d;
+  --shadow: 0 16px 40px rgba(0, 0, 0, .34);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, .28);
+  color-scheme: dark;
+}
+
+::selection { background: var(--accent-soft); color: var(--accent-ink); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; color: inherit; }
+button, select, input { font-family: inherit; }
+button, a, label, select, input { touch-action: manipulation; -webkit-tap-highlight-color: rgba(79, 70, 229, .16); }
+img { max-width: 100%; height: auto; }
+svg { max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.skip-link {
+  position: fixed; top: -60px; left: 12px; z-index: 200;
+  background: var(--accent); color: var(--accent-contrast);
+  padding: 10px 16px; border-radius: 10px; font-weight: 700;
+}
+.skip-link:focus { top: 10px; }
+
+/* ------------------------------- Верхняя панель ------------------------- */
+.topbar {
+  position: sticky; top: 0; z-index: 60;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1260px; margin: 0 auto; min-height: var(--header-h);
+  padding: 10px 20px; display: flex; align-items: center; gap: 18px;
+}
+.brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; min-width: 0; }
+.brand:hover { text-decoration: none; }
+.brand-mark {
+  flex: none; width: 42px; height: 42px; border-radius: 13px;
+  display: grid; place-items: center;
+  background: linear-gradient(140deg, var(--accent), #14b8a6);
+  color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .04em;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, .3);
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.brand-text strong { font-size: 16px; white-space: nowrap; }
+.brand-text small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs {
+  margin-left: auto; display: flex; gap: 6px; padding: 5px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.tab-btn {
+  border: 0; background: transparent; cursor: pointer;
+  padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 15px;
+  color: var(--muted); display: inline-flex; align-items: center; gap: 8px;
+  transition: background .18s ease, color .18s ease;
+}
+.tab-btn:hover { color: var(--text); background: var(--card-2); }
+.tab-btn.active { background: var(--accent); color: var(--accent-contrast); }
+.tab-badge {
+  font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
+  background: var(--card-2); color: var(--muted); border: 1px solid var(--line);
+}
+.tab-btn.active .tab-badge { background: rgba(255, 255, 255, .2); border-color: transparent; color: var(--accent-contrast); }
+[data-theme="dark"] .tab-btn.active .tab-badge { color: var(--accent-contrast); }
+.icon-btn {
+  flex: none; width: 42px; height: 42px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  display: grid; place-items: center; font-size: 19px; line-height: 1;
+  box-shadow: var(--shadow-sm); transition: transform .15s ease, background .15s ease;
+}
+.icon-btn:hover { transform: translateY(-1px); background: var(--card-2); }
+
+/* --------------------------------- Общее -------------------------------- */
+.view { animation: viewIn .22s ease both; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.wrap { max-width: 1260px; margin: 0 auto; padding: 26px 20px 64px; }
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid transparent; border-radius: 12px; cursor: pointer;
+  padding: 10px 18px; font-weight: 700; font-size: 15px; line-height: 1.25;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+  text-decoration: none; white-space: nowrap;
+}
+.btn:hover { text-decoration: none; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--accent); color: var(--accent-contrast); box-shadow: 0 6px 16px rgba(79, 70, 229, .25); }
+.btn-primary:hover { background: var(--accent-strong); }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--line-strong); }
+.btn-secondary:hover { background: var(--card-2); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--line); }
+.btn-ghost:hover { background: var(--card-2); }
+.btn-danger { color: var(--bad); border-color: var(--bad-line); }
+.btn-danger:hover { background: var(--bad-bg); }
+.btn-sm { padding: 7px 12px; font-size: 13.5px; border-radius: 10px; }
+.link-btn {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--accent); font-weight: 700; font-size: 13.5px;
+}
+.link-btn:hover { text-decoration: underline; }
+
+kbd, code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: .9em; background: var(--card-2); border: 1px solid var(--line);
+  padding: .08em .36em; border-radius: 6px;
+}
+.blank-slot { display: inline-block; vertical-align: middle; }
+.hint-line { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+
+/* -------------------------------- Теория -------------------------------- */
+.theory-hero {
+  max-width: 1260px; margin: 0 auto; padding: 28px 20px 6px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px; align-items: stretch;
+}
+.hero-main { padding: 30px 32px; min-width: 0; max-width: 100%; }
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px;
+  padding: 5px 12px; border-radius: 99px; background: var(--accent-soft);
+  color: var(--accent-ink); font-size: 12.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+}
+.hero-main h1 { margin: 0 0 12px; font-size: clamp(27px, 3.3vw, 40px); line-height: 1.14; letter-spacing: -.02em; }
+.hero-main h1 span { color: var(--accent); }
+.hero-lead { margin: 0 0 20px; color: var(--muted); font-size: 17px; max-width: 64ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.meta-chip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+  color: var(--muted); background: var(--card-2); border: 1px solid var(--line);
+  padding: 5px 11px; border-radius: 99px;
+}
+.hero-side { padding: 24px 24px; display: flex; flex-direction: column; justify-content: center; gap: 12px; background: linear-gradient(155deg, var(--accent-soft), var(--card) 70%); min-width: 0; max-width: 100%; }
+.hero-side h2 { margin: 0; font-size: 18px; }
+.hero-side ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--muted); font-size: 14.5px; }
+.hero-side li::marker { color: var(--accent); font-weight: 800; }
+.hero-side .side-note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+
+.theory-layout {
+  max-width: 1260px; margin: 0 auto; padding: 18px 20px 72px;
+  display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start;
+}
+.theory-toc { position: sticky; top: calc(var(--header-h) + 16px); max-height: calc(100vh - var(--header-h) - 32px); overflow: auto; padding-right: 2px; min-width: 0; max-width: 100%; }
+.toc-card { padding: 18px 16px; min-width: 0; max-width: 100%; }
+.toc-title { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 800; }
+.toc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.toc-link {
+  display: flex; gap: 9px; align-items: flex-start; padding: 7px 9px; border-radius: 9px;
+  color: var(--text); font-size: 14px; line-height: 1.35; text-decoration: none;
+}
+.toc-link:hover { background: var(--card-2); text-decoration: none; }
+.toc-link.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.toc-num {
+  flex: none; width: 21px; height: 21px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--card-2); border: 1px solid var(--line); font-size: 11.5px; font-weight: 800; color: var(--muted);
+  margin-top: 1px;
+}
+.toc-link.active .toc-num { background: var(--accent); color: var(--accent-contrast); border-color: transparent; }
+.toc-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.theory-content { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.theory-section { padding: 28px 32px 30px; scroll-margin-top: 94px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.section-kicker { margin: 0 0 4px; color: var(--accent); font-size: 12.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.theory-section h2 { margin: 0 0 10px; font-size: clamp(23px, 2.3vw, 30px); line-height: 1.2; letter-spacing: -.015em; }
+.theory-section h3 { margin: 26px 0 10px; font-size: 19px; line-height: 1.3; }
+.theory-section h4 { margin: 18px 0 8px; font-size: 16.5px; }
+.theory-section p { margin: 0 0 12px; }
+.theory-section ul, .theory-section ol { margin: 0 0 14px; padding-left: 24px; }
+.theory-section li { margin: 5px 0; }
+.theory-section li > ul, .theory-section li > ol { margin-top: 6px; margin-bottom: 4px; }
+.lead { font-size: 17px; color: var(--muted); margin-bottom: 18px !important; }
+.task-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 4px; padding-top: 16px; border-top: 1px solid var(--line); }
+.task-links-label { font-size: 13px; color: var(--muted); font-weight: 700; margin-right: 2px; }
+.task-chip {
+  border: 1px solid var(--line-strong); background: var(--card-2); color: var(--text);
+  border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; text-decoration: none;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.task-chip:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); transform: translateY(-1px); text-decoration: none; }
+.task-chip .arrow { color: var(--accent); margin-left: 4px; }
+
+.concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; margin: 16px 0 18px; }
+.concept { padding: 15px 16px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; min-width: 0; max-width: 100%; }
+.concept h4 { margin: 0 0 4px !important; font-size: 15.5px; }
+.concept p { margin: 0 !important; font-size: 14px; color: var(--muted); line-height: 1.55; }
+.concept .big-letter { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--accent); color: var(--accent-contrast); font-weight: 800; margin-right: 6px; font-size: 14px; }
+.callout { margin: 16px 0; padding: 14px 16px 14px 18px; border-radius: 14px; border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--card-2); }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout-title { display: block; font-weight: 800; margin-bottom: 4px; font-size: 14.5px; }
+.callout.tip { border-left-color: var(--teal); background: var(--teal-soft); }
+.callout.tip .callout-title { color: var(--teal); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+.callout.warn .callout-title { color: var(--warn); }
+.callout.key { border-left-color: var(--accent); background: var(--accent-soft); }
+.callout.key .callout-title { color: var(--accent-ink); }
+.callout.analogy { border-left-color: #c026d3; background: color-mix(in srgb, #c026d3 7%, var(--card)); }
+.callout.analogy .callout-title { color: #a21caf; }
+[data-theme="dark"] .callout.analogy .callout-title { color: #e879f9; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; max-width: 100%; margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 14.5px; }
+th, td { padding: 10px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { background: var(--card-2); font-size: 13px; text-transform: uppercase; letter-spacing: .035em; color: var(--muted); font-weight: 800; }
+tr:last-child td { border-bottom: 0; }
+td strong { color: var(--text); }
+.t-center { text-align: center; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: var(--card-2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-line); }
+.badge.accent { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+
+.figure { margin: 16px 0 18px; padding: 12px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; min-width: 0; max-width: 100%; }
+.figure-inner { background: #fff; border-radius: 10px; padding: 10px; display: flex; justify-content: center; overflow: hidden; min-width: 0; max-width: 100%; }
+.figure-inner > svg, .figure-inner > img { min-width: 0; flex: 0 1 auto; }
+.figure img { display: block; max-width: 100%; height: auto; cursor: zoom-in; border-radius: 6px; }
+.figure figcaption { margin-top: 8px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; overflow-wrap: anywhere; }
+.fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 18px; }
+.fig-card { margin: 0; padding: 10px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; }
+.fig-card .figure-inner { flex: 1; align-items: center; padding: 8px; }
+.fig-card figcaption { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.fig-card figcaption strong { color: var(--text); display: block; font-size: 13.5px; margin-bottom: 2px; }
+.fig-wide .figure-inner img { width: 100%; }
+
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0 18px; }
+.panel { padding: 15px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); min-width: 0; max-width: 100%; }
+.panel h4 { margin: 0 0 6px !important; }
+.panel p:last-child, .panel ul:last-child { margin-bottom: 0; }
+.panel.good { border-color: var(--ok-line); background: var(--ok-soft); }
+.panel.bad { border-color: var(--bad-line); background: var(--bad-bg); }
+
+/* мини-схемы в теории */
+.state-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 18px; padding: 14px 16px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere; }
+.state-node { padding: 7px 13px; border-radius: 10px; background: var(--card); border: 1.5px solid var(--line-strong); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+.state-node.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+.state-node.bad { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+.state-node.accent { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.state-arrow { color: var(--muted); font-weight: 800; }
+
+.matrix { width: auto; min-width: 0; margin: 12px 0 16px; font-size: 14.5px; }
+.matrix th, .matrix td { text-align: center; padding: 9px 15px; }
+.matrix th:first-child, .matrix td:first-child { text-align: left; }
+.matrix .yes { color: var(--ok); font-weight: 800; background: var(--ok-soft); }
+.matrix .no { color: var(--bad); font-weight: 800; background: var(--bad-bg); }
+.matrix .maybe { color: var(--warn); font-weight: 700; background: var(--warn-bg); }
+.matrix-wrap { display: inline-block; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin: 12px 0 16px; }
+.matrix-wrap table { margin: 0; min-width: 0; }
+
+.layer-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin: 16px 0 18px; }
+.layer { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 12px; align-items: center; padding: 11px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.layer-level { font-weight: 800; font-size: 14px; }
+.layer-what { color: var(--muted); font-size: 14px; }
+.layer.l1 { margin: 0 28px; border-color: var(--line-strong); }
+.layer.l2 { margin: 0 14px; border-color: var(--accent); background: var(--accent-soft); }
+.layer.l3 { border-color: var(--teal); background: var(--teal-soft); }
+.layer.l4 { border-color: var(--warn); background: var(--warn-bg); }
+
+.legend-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13.5px; color: var(--muted); margin: 8px 0 14px; }
+.legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: var(--muted); }
+.dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.warn { background: var(--warn); } .dot.accent { background: var(--accent); }
+
+/* --------------------------------- Тест --------------------------------- */
+.test-layout {
+  max-width: 1260px; margin: 0 auto; padding: 22px 20px 72px;
+  display: grid; grid-template-columns: 292px minmax(0, 1fr); gap: 24px; align-items: start;
+}
+.test-side { position: sticky; top: calc(var(--header-h) + 16px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-height: calc(100vh - var(--header-h) - 28px); overflow: auto; padding: 2px 2px 4px; min-width: 0; max-width: 100%; }
+.stats-card { padding: 18px 18px 16px; }
+.stats-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 14px; color: var(--muted); }
+.stats-top strong { color: var(--text); font-size: 15px; }
+.progress { height: 9px; border-radius: 99px; background: var(--card-2); border: 1px solid var(--line); overflow: hidden; }
+.progress > span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #22c1b8); transition: width .35s ease; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 10px; }
+.stat { padding: 9px 8px; text-align: center; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); display: flex; flex-direction: column; gap: 1px; }
+.stat strong { font-size: 19px; line-height: 1.1; }
+.stat span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.stat.ok { background: var(--ok-soft); border-color: var(--ok-line); } .stat.ok strong { color: var(--ok); }
+.stat.warn { background: var(--warn-bg); border-color: var(--warn-line); } .stat.warn strong { color: var(--warn); }
+.stat.bad { background: var(--bad-bg); border-color: var(--bad-line); } .stat.bad strong { color: var(--bad); }
+.score-line { font-size: 13.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.score-line strong { color: var(--text); }
+
+.nav-card { padding: 16px 16px 14px; }
+.nav-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.nav-head strong { font-size: 15px; }
+.nav-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.nav-body.collapsed { display: none; }
+.nav-group-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .045em; color: var(--muted); margin: 0 0 6px; }
+.qnav { display: flex; flex-wrap: wrap; gap: 6px; }
+.qnav-btn {
+  width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card-2); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+  display: grid; place-items: center; transition: transform .12s ease, background .15s ease, border-color .15s ease;
+}
+.qnav-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+.qnav-btn.correct { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); }
+.qnav-btn.partial { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+.qnav-btn.incorrect { background: var(--bad-bg); border-color: var(--bad-line); color: var(--bad); }
+.qnav-btn.current { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); border-color: var(--accent); }
+.qnav-hint { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--line); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend-dot { width: 9px; height: 9px; border-radius: 3px; background: var(--card-2); border: 1px solid var(--line-strong); display: inline-block; }
+.legend-dot.correct { background: var(--ok-bg); border-color: var(--ok); }
+.legend-dot.partial { background: var(--warn-bg); border-color: var(--warn); }
+.legend-dot.incorrect { background: var(--bad-bg); border-color: var(--bad); }
+.legend-dot.current { box-shadow: 0 0 0 1.5px var(--accent); border-color: var(--accent); }
+
+.test-main { min-width: 0; max-width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.result-banner { padding: 20px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between; background: linear-gradient(140deg, var(--accent-soft), var(--card) 75%); min-width: 0; max-width: 100%; }
+.result-banner h2 { margin: 0 0 4px; font-size: 20px; }
+.result-banner p { margin: 0; color: var(--muted); font-size: 14px; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.question-card { padding: 24px 28px 22px; scroll-margin-top: 92px; min-width: 0; max-width: 100%; }
+.q-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 14px; margin-bottom: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 7px; }
+.q-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 800; line-height: 1.35; }
+.q-pill.topic { background: var(--accent-soft); color: var(--accent-ink); }
+.q-pill.orig { background: var(--card-2); color: var(--muted); border: 1px solid var(--line); }
+.q-pill.type { background: var(--teal-soft); color: var(--teal); }
+.q-position { color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.q-prompt { font-size: 16.5px; overflow-wrap: anywhere; }
+.q-prompt > :first-child { margin-top: 0; }
+.q-prompt > :last-child { margin-bottom: 0; }
+.q-prompt p { margin: 0 0 12px; }
+.q-prompt ul, .q-prompt ol { margin: 0 0 12px; padding-left: 24px; }
+.q-prompt li { margin: 6px 0; }
+.q-prompt li > ul { margin-top: 6px; }
+.rules-list { list-style: none; padding-left: 0 !important; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.rules-list li { margin: 0 !important; padding: 9px 12px; background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.step-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.step-list > li { padding: 8px 10px 8px 4px; }
+.q-images { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 16px 0 16px; }
+.q-figure { margin: 0; padding: 10px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; }
+.q-figure .figure-inner { background: #fff; border-radius: 10px; padding: 9px; display: flex; justify-content: center; }
+.q-figure img { display: block; max-width: 100%; cursor: zoom-in; border-radius: 6px; }
+.q-figure figcaption { margin-top: 6px; text-align: center; font-size: 13px; color: var(--muted); }
+
+.q-answer { margin-top: 16px; }
+.options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.option {
+  display: flex; align-items: flex-start; gap: 11px; padding: 11px 13px; margin: 0;
+  background: var(--card-2); border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+  line-height: 1.5; min-width: 0; max-width: 100%;
+}
+.option:hover { border-color: var(--line-strong); }
+.option input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); cursor: pointer; }
+.option .opt-key {
+  flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 12.5px; font-weight: 800;
+}
+.option .opt-text { flex: 1; min-width: 0; font-size: 15px; }
+.option .opt-mark { flex: none; display: none; font-weight: 800; font-size: 13.5px; margin-top: 2px; white-space: nowrap; }
+.option.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
+.option.selected .opt-key { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.option.is-correct { border-color: var(--ok); background: var(--ok-bg); }
+.option.is-correct .opt-key { background: var(--ok); border-color: var(--ok); color: #fff; }
+.option.is-correct .opt-mark { display: inline; color: var(--ok); }
+.option.is-missed { border-color: var(--ok); border-style: dashed; background: var(--ok-soft); }
+.option.is-missed .opt-key { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.option.is-missed .opt-mark { display: inline; color: var(--ok); }
+.option.is-wrong { border-color: var(--bad); background: var(--bad-bg); }
+.option.is-wrong .opt-key { background: var(--bad); border-color: var(--bad); color: #fff; }
+.option.is-wrong .opt-mark { display: inline; color: var(--bad); }
+.option input:disabled { cursor: default; opacity: .75; }
+
+/* поля в пропусках и сопоставлениях */
+.blank-wrap { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; vertical-align: middle; }
+.blank-wrap select, .blank-wrap input[type="text"] {
+  border: 1.5px solid var(--line-strong); border-radius: 9px; background: var(--card);
+  color: var(--text); font-size: 14px; font-weight: 600; line-height: 1.3; padding: 4px 8px;
+  min-height: 32px; max-width: 100%;
+}
+.blank-wrap select { padding-right: 24px; cursor: pointer; }
+.blank-wrap input[type="text"] { min-width: 150px; }
+.blank-wrap select:focus, .blank-wrap input[type="text"]:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.blank-wrap select:disabled, .blank-wrap input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; cursor: default; }
+.blank-wrap.ok select, .blank-wrap.ok input { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.blank-wrap.bad select, .blank-wrap.bad input { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.blank-wrap .blank-mark { display: none; margin-left: 4px; font-weight: 800; font-size: 13px; }
+.blank-wrap.ok .blank-mark, .blank-wrap.bad .blank-mark { display: inline; }
+.blank-wrap.ok .blank-mark { color: var(--ok); }
+.blank-wrap.bad .blank-mark { color: var(--bad); }
+.rules-list .blank-wrap, .q-prompt .blank-wrap { margin: 1px 0; }
+.q-answer.text-answer input[type="text"] {
+  width: 100%; max-width: 340px; padding: 11px 14px; font-size: 16px; font-weight: 600;
+  border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--card); color: var(--text);
+}
+.q-answer.text-answer input[type="text"]:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.seq-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.seq-item { padding: 12px; background: var(--card-2); border: 1.5px solid var(--line); border-radius: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; min-width: 0; max-width: 100%; }
+.seq-figure { background: #fff; border-radius: 10px; padding: 8px; display: flex; justify-content: center; overflow: hidden; }
+.seq-figure img { display: block; width: 100%; max-width: 100%; cursor: zoom-in; border-radius: 5px; }
+.seq-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; max-width: 100%; }
+.seq-label { font-weight: 800; font-size: 14px; margin-right: 2px; }
+.seq-select {
+  flex: 1; min-width: 190px; max-width: 100%; width: 100%; padding: 8px 10px; border-radius: 10px;
+  border: 1.5px solid var(--line-strong); background: var(--card); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.seq-select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.seq-select:disabled { opacity: 1; -webkit-text-fill-color: currentColor; cursor: default; }
+.seq-status { display: none; font-size: 13px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.seq-item.ok { border-color: var(--ok); background: var(--ok-soft); }
+.seq-item.ok .seq-select { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.seq-item.ok .seq-status { display: inline; color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-line); }
+.seq-item.bad { border-color: var(--bad); background: var(--bad-soft); }
+.seq-item.bad .seq-select { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.seq-item.bad .seq-status { display: inline; color: var(--bad); background: var(--bad-bg); border: 1px solid var(--bad-line); }
+
+.match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.match-item { padding: 11px; background: var(--card-2); border: 1.5px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 9px; min-width: 0; max-width: 100%; }
+.match-item .seq-figure { flex: 1; align-items: center; }
+.match-item .seq-select { flex: none; min-width: 0; width: 100%; padding: 8px 10px; }
+.match-item .seq-controls { gap: 6px; }
+.match-item.ok { border-color: var(--ok); background: var(--ok-soft); }
+.match-item.ok .seq-select { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.match-item.ok .seq-status { display: inline; color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-line); }
+.match-item.bad { border-color: var(--bad); background: var(--bad-soft); }
+.match-item.bad .seq-select { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.match-item.bad .seq-status { display: inline; color: var(--bad); background: var(--bad-bg); border: 1px solid var(--bad-line); }
+
+/* Обратная связь */
+.feedback { margin-top: 18px; padding: 16px 18px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card-2); scroll-margin-top: 92px; }
+.feedback.correct { border-color: var(--ok-line); background: var(--ok-soft); }
+.feedback.partial { border-color: var(--warn-line); background: var(--warn-bg); }
+.feedback.incorrect, .feedback.empty { border-color: var(--bad-line); background: var(--card-2); }
+.feedback-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.feedback-icon { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; font-weight: 800; color: #fff; background: var(--muted); }
+.feedback.correct .feedback-icon { background: var(--ok); }
+.feedback.partial .feedback-icon { background: var(--warn); }
+.feedback.incorrect .feedback-icon, .feedback.empty .feedback-icon { background: var(--bad); }
+.feedback.correct .feedback-icon, .feedback.partial .feedback-icon { color: #fff; }
+.feedback-title { display: block; font-size: 18px; line-height: 1.25; }
+.feedback-score { display: block; color: var(--muted); font-size: 13.5px; margin-top: 1px; }
+.fb-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; overflow-wrap: anywhere; }
+.fb-list li { padding: 7px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; line-height: 1.5; min-width: 0; }
+.fb-list li.good { border-color: var(--ok-line); }
+.fb-list li.bad { border-color: var(--bad-line); }
+.fb-list .fb-arrow { color: var(--muted); padding: 0 3px; }
+.fb-list .your { color: var(--bad); font-weight: 600; }
+.fb-list .right { color: var(--ok); font-weight: 700; }
+.explain { margin-top: 10px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere; }
+.explain h4 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.explain p { margin: 0 0 8px; }
+.explain p:last-child, .explain ul:last-child, .explain ol:last-child { margin-bottom: 0; }
+.explain ul, .explain ol { margin: 0 0 8px; padding-left: 22px; }
+.explain li { margin: 4px 0; }
+.q-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.q-actions .spacer { flex: 1; }
+.q-nav-side { display: flex; gap: 8px; }
+
+/* Лайтбокс */
+.lightbox {
+  position: fixed; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center;
+  padding: 28px; background: rgba(6, 10, 20, .82); backdrop-filter: blur(4px);
+}
+.lightbox img { max-width: min(96vw, 1500px); max-height: 88vh; background: #fff; border-radius: 10px; padding: 8px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+.lightbox-close {
+  position: absolute; top: 16px; right: 20px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .3); background: rgba(15, 23, 42, .8); color: #fff;
+  font-size: 26px; line-height: 1; cursor: pointer;
+}
+.lightbox-close:hover { background: rgba(15, 23, 42, 1); }
+
+/* Мобильная адаптация */
+.noscript-banner {
+  max-width: 1260px; margin: 10px auto 0; padding: 10px 14px;
+  border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn);
+  border-radius: 12px; font-size: 13.5px; line-height: 1.45; font-weight: 600;
+}
+@media (max-width: 1120px) {
+  .theory-hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 10px 20px; }
+  .hero-side h2 { grid-column: 1 / -1; }
+  .hero-side .side-note { grid-column: 1 / -1; }
+  .theory-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 20px; }
+  .test-layout { grid-template-columns: 260px minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 960px) {
+  html { scroll-behavior: auto; scroll-padding-top: 76px; }
+  body { background-attachment: scroll; }
+  :root { --header-h: 60px; }
+  .brand-text small { display: none; }
+  .topbar-inner { padding: 8px 14px; gap: 10px; }
+  .brand-mark { width: 38px; height: 38px; border-radius: 11px; }
+  .tab-btn { padding: 9px 12px; font-size: 14px; min-height: 40px; }
+  .wrap, .theory-hero, .theory-layout, .test-layout { padding-left: 14px; padding-right: 14px; }
+  .noscript-banner { margin: 10px 14px 0; }
+  .theory-hero { padding-top: 14px; }
+  .hero-main { padding: 22px 20px; }
+  .theory-layout, .test-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* Содержание на планшете/телефоне — компактная горизонтальная лента */
+  .theory-toc { position: static; max-height: none; overflow: visible; min-width: 0; max-width: 100%; }
+  .toc-card { padding: 12px 12px 8px; min-width: 0; max-width: 100%; }
+  .toc-title { margin-bottom: 6px; }
+  .toc-list { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; max-width: 100%; min-width: 0; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .toc-list li { flex: 0 0 auto; }
+  .toc-link { align-items: center; gap: 7px; min-height: 44px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--card-2); white-space: nowrap; font-size: 13px; }
+  .toc-link:hover { background: var(--accent-soft); }
+  .toc-link.active { background: var(--accent); border-color: transparent; color: var(--accent-contrast); }
+  .toc-num { width: 20px; height: 20px; margin-top: 0; border-radius: 50%; }
+  .toc-link.active .toc-num { background: rgba(255, 255, 255, .22); color: var(--accent-contrast); }
+  .toc-foot { display: none; }
+  .test-side { position: static; max-height: none; overflow: visible; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .stat-grid { margin-bottom: 0; }
+  .test-main { order: 2; }
+  #resetProgress { justify-self: start; padding: 8px 14px; font-size: 13.5px; }
+  .theory-section { padding: 22px 20px 24px; scroll-margin-top: 76px; }
+  .fig-grid { gap: 10px; }
+  .match-grid { grid-template-columns: minmax(0, 1fr); }
+  .question-card { padding: 20px 18px 18px; scroll-margin-top: 76px; }
+  .feedback { scroll-margin-top: 76px; }
+}
+@media (max-width: 720px) {
+  body { font-size: 15.5px; }
+  .topbar-inner { gap: 8px; padding: 8px 12px; }
+  .brand-text strong { font-size: 14.5px; }
+  .icon-btn { width: 44px; height: 44px; font-size: 18px; }
+  .tabs { padding: 4px; gap: 3px; }
+  .tab-btn { padding: 8px 11px; font-size: 13.5px; min-height: 40px; }
+  .tab-badge { font-size: 11px; padding: 1px 5px; }
+  .hero-main { padding: 16px 14px; }
+  .hero-kicker { margin-bottom: 8px; font-size: 11.5px; padding: 4px 10px; }
+  .hero-main h1 { margin-bottom: 8px; }
+  .hero-lead { font-size: 14.5px; margin-bottom: 12px; }
+  .hero-actions { margin-bottom: 12px; gap: 8px; }
+  .hero-meta { gap: 6px; }
+  .meta-chip { font-size: 12px; padding: 4px 9px; }
+  .hero-side { display: flex; flex-direction: column; padding: 12px 14px; gap: 8px; }
+  .hero-side h2 { font-size: 16px; }
+  .hero-side ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; font-size: 13px; line-height: 1.45; padding-left: 18px; }
+  .hero-side .side-note { font-size: 12.5px; padding-top: 8px; }
+  .hero-actions .btn { flex: 1 1 140px; }
+  .toc-card { padding: 10px 10px 6px; }
+  .theory-section { padding: 18px 15px 20px; }
+  .theory-section h3 { margin: 20px 0 8px; font-size: 17.5px; }
+  .fig-grid, .two-col { grid-template-columns: minmax(0, 1fr); }
+  .layer { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 12px; }
+  .layer.l1, .layer.l2 { margin: 0; }
+  .table-wrap { margin: 10px 0 14px; }
+  .table-wrap table { font-size: 13.5px; }
+  th, td { padding: 9px 10px; }
+  .state-flow { padding: 11px 12px; gap: 6px; }
+  .state-node { padding: 5px 10px; font-size: 12.5px; }
+
+  /* Тач-цели и читаемые элементы управления */
+  .btn { min-height: 44px; padding: 11px 16px; }
+  .task-chip { min-height: 44px; padding: 8px 14px; font-size: 13.5px; }
+  .qnav-btn { width: 44px; height: 44px; font-size: 14px; border-radius: 12px; }
+  .qnav { gap: 7px; }
+  .nav-head { min-height: 36px; margin-bottom: 8px; }
+  .link-btn { padding: 7px 2px; }
+  .stats-card { padding: 14px; }
+  .nav-card { padding: 12px 14px; }
+  .question-card { padding: 16px 14px 16px; }
+  .q-position { white-space: normal; }
+  .q-prompt { font-size: 16px; }
+  .q-actions { gap: 8px; }
+  .q-actions .btn { flex: 1 1 auto; }
+  .q-actions .spacer { display: none; }
+  .result-banner { padding: 16px; }
+  .result-actions { width: 100%; }
+  .result-actions .btn { flex: 1 1 auto; }
+
+  /* 16px не даёт iOS Safari зумить страницу при фокусе в поле */
+  .blank-wrap select, .blank-wrap input[type="text"], .seq-select, .q-answer.text-answer input[type="text"] { font-size: 16px; }
+  .blank-wrap select, .blank-wrap input[type="text"] { min-height: 42px; padding: 6px 10px; border-radius: 10px; }
+  .blank-wrap input[type="text"] { min-width: 0; }
+  .blank-wrap select, select, .seq-select { min-width: 0; max-width: 100%; }
+  .seq-controls .seq-select { width: 100%; }
+  .rules-list li { padding: 10px 11px; }
+  .seq-item, .match-item { padding: 10px; }
+  .seq-select { width: 100%; min-height: 44px; padding: 9px 11px; border-radius: 11px; }
+  .seq-controls { gap: 8px 10px; }
+  .option { padding: 12px; gap: 10px; min-height: 44px; border-radius: 13px; }
+  .option input { width: 20px; height: 20px; margin-top: 2px; }
+  .option .opt-key { width: 25px; height: 25px; font-size: 12.5px; }
+  .option .opt-text { font-size: 15px; }
+  .explain { padding: 12px 13px; }
+  .feedback { padding: 14px; }
+  .lightbox { padding: 12px; }
+  .lightbox img { padding: 4px; max-height: 82dvh; }
+  .match-grid { gap: 10px; }
+}
+@media (max-width: 480px) {
+  .brand-text { display: none; }
+  .topbar-inner { gap: 6px; }
+  .tabs { margin-left: auto; }
+  .tab-btn { padding: 8px 9px; font-size: 13px; }
+  .hero-main h1 { font-size: 24px; line-height: 1.14; }
+  .theory-hero { padding-left: 10px; padding-right: 10px; padding-bottom: 4px; gap: 0; }
+  .hero-main { padding: 12px; }
+  .hero-kicker { margin-bottom: 8px; }
+  .hero-lead { font-size: 14.5px; line-height: 1.5; margin-bottom: 10px; }
+  .hero-meta, .hero-side { display: none; }
+  .hero-actions { gap: 8px; margin-bottom: 0; }
+  .hero-actions .btn { flex-basis: 100%; min-height: 42px; padding: 9px 12px; font-size: 14px; }
+  .theory-layout, .test-layout { padding-left: 10px; padding-right: 10px; padding-top: 12px; }
+  .theory-section { padding: 16px 13px 18px; border-radius: 15px; }
+  .theory-section h2 { font-size: 22px; }
+  .theory-section h3 { margin: 18px 0 7px; font-size: 17px; }
+  .question-card { padding: 14px 12px 14px; border-radius: 15px; }
+  .option { padding: 11px 10px; gap: 9px; }
+  .option .opt-text { font-size: 14.5px; }
+  .blank-wrap { max-width: 100%; }
+  .blank-wrap select { max-width: 100%; }
+  .state-node { white-space: normal; }
+  .q-actions .btn { flex: 1 1 100%; }
+  .stats-card, .nav-card { padding: 12px; }
+  .stat-grid { gap: 6px; }
+  .stat strong { font-size: 17px; }
+  .stat span { font-size: 11px; }
+  .score-line { font-size: 13px; }
+  .fig-grid { gap: 8px; }
+  .result-actions .btn { flex-basis: 100%; }
+  .fb-list li { padding: 7px 9px; font-size: 13.5px; }
+  .table-wrap table { font-size: 13px; }
+  th, td { padding: 8px 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+@media print {
+  .topbar, .theory-toc, .test-side, .hero-actions, .q-actions, .lightbox { display: none !important; }
+  body { background: #fff; color: #000; }
+  .theory-layout, .test-layout { display: block; max-width: none; padding: 0; }
+  .card, .theory-section { box-shadow: none; border-color: #ccc; break-inside: avoid; }
+}
+
+/* ==========================================================================
+   extra.css — дополнения для SQL-тренажёра
+   ========================================================================== */
+.noscript-banner {
+  max-width: 1220px; margin: 12px auto 0; padding: 12px 16px;
+  border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--text);
+  border-radius: 12px; font-size: 14px; line-height: 1.5;
+}
+
+.sql-expected {
+  margin: 12px 0 16px; padding: 10px 12px; background: var(--card-2);
+  border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 10px; font-size: 14px; overflow-wrap: anywhere;
+}
+.sql-expected strong { color: var(--text); }
+
+.sql-answer-head {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 8px 12px; margin: 16px 0 6px;
+}
+.sql-label { font-weight: 800; font-size: 14px; color: var(--text); }
+.sql-answer-head .link-btn { min-height: 32px; padding: 4px 2px; }
+
+.sql-editor {
+  display: block; width: 100%; min-height: 190px; resize: vertical;
+  padding: 14px; margin: 0; border: 1.5px solid var(--line-strong); border-radius: 14px;
+  background: #0f172a; color: #e6edf7;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 14px; line-height: 1.55; tab-size: 2; white-space: pre-wrap; overflow-wrap: break-word; overflow: auto;
+  caret-color: #a5b4fc;
+}
+[data-theme="dark"] .sql-editor { background: #0a0f1a; }
+.sql-editor::placeholder { color: #7f8da8; }
+.sql-editor:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sql-editor:disabled { opacity: .92; cursor: default; }
+
+.sql-checks {
+  list-style: none; margin: 0 0 12px; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px;
+}
+.sql-checks li {
+  display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 7px 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  font-size: 14px; line-height: 1.45; min-width: 0;
+}
+.sql-checks li.good { border-color: var(--ok-line); }
+.sql-checks li.bad { border-color: var(--bad-line); }
+.sql-checks .sql-check-mark { flex: none; font-weight: 800; color: var(--muted); }
+.sql-checks li.good .sql-check-mark { color: var(--ok); }
+.sql-checks li.bad .sql-check-mark { color: var(--bad); }
+
+.solution-block {
+  margin-top: 16px; padding: 14px 16px; background: var(--card-2);
+  border: 1.5px solid var(--line); border-radius: 16px; min-width: 0; max-width: 100%;
+}
+.solution-head {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 8px 12px; margin-bottom: 8px;
+}
+.solution-head h4 {
+  margin: 0; font-size: 13.5px; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--muted); font-weight: 800;
+}
+.sql-code {
+  margin: 0 0 12px; padding: 13px 14px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  background: #0f172a; color: #e6edf7; border: 1px solid var(--line); border-radius: 12px;
+  font-size: 13.5px; line-height: 1.55; max-width: 100%; min-width: 0;
+}
+.sql-code code {
+  display: block; min-width: max-content; background: none; border: 0; padding: 0;
+  color: inherit; font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: inherit; white-space: pre;
+}
+.solution-block .explain { margin-top: 0; }
+.feedback .fb-list { margin-bottom: 0; }
+
+/* Схема БД в теории */
+.schema-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 10px; margin: 14px 0 18px;
+}
+.schema-table {
+  border: 1px solid var(--line); border-radius: 13px; background: var(--card-2);
+  overflow: hidden; min-width: 0; max-width: 100%;
+}
+.schema-name {
+  margin: 0; padding: 8px 12px; background: var(--accent-soft); color: var(--accent-ink);
+  font-size: 13px; font-weight: 800; letter-spacing: .04em;
+}
+.schema-cols {
+  list-style: none; margin: 0; padding: 7px 12px 9px; display: grid; gap: 3px;
+  font-size: 13px; line-height: 1.45; color: var(--muted);
+}
+.schema-cols li { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.schema-cols code { font-size: 12.5px; color: var(--text); background: var(--card); }
+.key-tag {
+  font-size: 10.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+  background: var(--card); border: 1px solid var(--line-strong); color: var(--muted);
+}
+.key-tag.pk { color: var(--accent-ink); border-color: var(--accent); }
+.key-tag.fk { color: var(--teal); border-color: var(--teal); }
+
+.sql-pattern-table code { white-space: normal; overflow-wrap: anywhere; }
+.checklist-good { list-style: none; padding: 0 !important; display: grid; gap: 6px; }
+.checklist-good li { padding: 8px 11px; background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; margin: 0 !important; }
+
+@media (max-width: 720px) {
+  .sql-editor { font-size: 16px; min-height: 170px; padding: 12px; border-radius: 12px; }
+  .sql-code { font-size: 13px; padding: 11px 12px; border-radius: 10px; }
+  .sql-expected { font-size: 13.5px; }
+  .sql-checks li { font-size: 13.5px; }
+  .solution-block { padding: 12px; }
+  .sql-answer-head .link-btn { min-height: 40px; padding: 8px 4px; }
+}
+@media (max-width: 480px) {
+  .sql-editor { min-height: 155px; }
+  .solution-head .btn { flex: 1 1 auto; }
+  .schema-grid { grid-template-columns: 1fr; }
+}
+
+  </style>
+</head>
+<body data-view="theory">
+  <a class="skip-link" href="#main">К содержимому</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#theory" aria-label="SQL-практика — теория и тренажёр, на главную">
+        <span class="brand-mark" aria-hidden="true">SQL</span>
+        <span class="brand-text">
+          <strong>SQL-практика</strong>
+          <small>JOIN · UNION · учебная БД ВГУ</small>
+        </span>
+      </a>
+      <nav class="tabs" aria-label="Разделы">
+        <button type="button" class="tab-btn active" data-route="theory" aria-pressed="true">Теория</button>
+        <button type="button" class="tab-btn" data-route="test" aria-pressed="false">Практика <span class="tab-badge" id="tabBadge">0/40</span></button>
+      </nav>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Включить тёмную тему" title="Тёмная тема">☾</button>
+    </div>
+  </header>
+
+  <noscript>
+    <div class="noscript-banner">
+      Для практики нужен включённый JavaScript. Если открываешь файл на iPhone из приложения «Файлы», открой его в Safari или на хостинге — предпросмотр «Файлов» скрипты не выполняет. Теория ниже работает и без JavaScript.
+    </div>
+  </noscript>
+
+  <main id="main">
+    <section class="view" id="view-theory" aria-label="Теория">
+<section class="theory-hero">
+  <div class="hero-main card">
+    <p class="hero-kicker">SQL-практика · 3 теста · 40 задач</p>
+    <h1>Соединение таблиц и UNION — <span>теория и тренажёр по практическим тестам</span></h1>
+    <p class="hero-lead">Здесь собраны все задачи из трёх практических тестов ВГУ: «12. Соединение таблиц без JOIN» (14), «13. Соединение таблиц с JOIN» (16) и «16. Оператор UNION» (10). Вкладка «Практика» — те же 40 задач: вы пишете SQL, проверяете себя по ключевым элементам запроса и сверяетесь с эталоном.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#t1">Начать с теории</a>
+      <a class="btn btn-secondary" href="#test">Перейти к практике →</a>
+    </div>
+    <div class="hero-meta">
+      <span class="meta-chip">3 теста</span>
+      <span class="meta-chip">40 задач</span>
+      <span class="meta-chip">SQL + эталоны + разбор</span>
+      <span class="meta-chip">работает офлайн</span>
+    </div>
+  </div>
+  <aside class="hero-side card">
+    <h2>Как учиться</h2>
+    <ol>
+      <li>Прочитайте тему и разберите примеры запросов.</li>
+      <li>Нажмите на чип задачи внизу темы — откроется нужная задача практики.</li>
+      <li>Напишите свой SQL в поле ответа и нажмите «Проверить запрос».</li>
+      <li>Посмотрите, какие проверки пройдены, сравните запрос с эталоном и прочитайте разбор.</li>
+    </ol>
+    <p class="side-note">Автопроверка смотрит ключевые элементы запроса, а не выполняет SQL на сервере. Эталонный запрос и объяснение показываются после проверки.</p>
+  </aside>
+</section>
+
+<div class="theory-layout">
+  <aside class="theory-toc" aria-label="Содержание теории">
+    <div class="toc-card card">
+      <p class="toc-title">Содержание</p>
+      <ul class="toc-list">
+        <li><a class="toc-link active" href="#t1"><span class="toc-num">1</span><span>Схема БД и логика SQL</span></a></li>
+        <li><a class="toc-link" href="#t2"><span class="toc-num">2</span><span>Соединение без JOIN</span></a></li>
+        <li><a class="toc-link" href="#t3"><span class="toc-num">3</span><span>JOIN: INNER, LEFT, цепочки</span></a></li>
+        <li><a class="toc-link" href="#t4"><span class="toc-num">4</span><span>Группировка и подзапросы</span></a></li>
+        <li><a class="toc-link" href="#t5"><span class="toc-num">5</span><span>UNION и UNION ALL</span></a></li>
+        <li><a class="toc-link" href="#t6"><span class="toc-num">6</span><span>Шпаргалка и Moodle</span></a></li>
+      </ul>
+      <div class="toc-foot">
+        <a class="btn btn-primary btn-sm" href="#test">К практике</a>
+        <a class="link-btn" href="#t6">К шпаргалке</a>
+      </div>
+    </div>
+  </aside>
+
+  <article class="theory-content">
+    <!-- ============================== ТЕМА 1 ============================== -->
+    <section class="theory-section card" id="t1">
+      <p class="section-kicker">Тема 1 из 6</p>
+      <h2>Схема учебной БД и логика выполнения SQL</h2>
+      <p class="lead">Все 40 задач используют одну учебную базу. Прежде чем писать запрос, полезно помнить, какие таблицы существуют, какими полями связаны и в каком порядке СУБД обрабатывает части запроса.</p>
+
+      <div class="schema-grid">
+        <div class="schema-table">
+          <p class="schema-name">STUDENT — студенты</p>
+          <ul class="schema-cols">
+            <li><code>STUDENT_ID</code><span class="key-tag pk">PK</span></li>
+            <li><code>SURNAME</code> — фамилия</li>
+            <li><code>NAME</code> — имя</li>
+            <li><code>STIPEND</code> — стипендия</li>
+            <li><code>KURS</code> — курс</li>
+            <li><code>CITY</code> — город студента</li>
+            <li><code>BIRTHDAY</code> — дата рождения</li>
+            <li><code>UNIV_ID</code><span class="key-tag fk">FK → UNIVERSITY</span></li>
+          </ul>
+        </div>
+        <div class="schema-table">
+          <p class="schema-name">UNIVERSITY — университеты</p>
+          <ul class="schema-cols">
+            <li><code>UNIV_ID</code><span class="key-tag pk">PK</span></li>
+            <li><code>UNIV_NAME</code> — название</li>
+            <li><code>CITY</code> — город университета</li>
+            <li><code>RATING</code> — рейтинг</li>
+          </ul>
+        </div>
+        <div class="schema-table">
+          <p class="schema-name">SUBJECT — предметы</p>
+          <ul class="schema-cols">
+            <li><code>SUBJ_ID</code><span class="key-tag pk">PK</span></li>
+            <li><code>SUBJ_NAME</code> — название</li>
+            <li><code>HOUR</code> — часы</li>
+            <li><code>SEMESTER</code> — семестр</li>
+          </ul>
+        </div>
+        <div class="schema-table">
+          <p class="schema-name">EXAM_MARKS — экзамены</p>
+          <ul class="schema-cols">
+            <li><code>EXAM_ID</code> — ID экзамена <span class="key-tag pk">часть PK</span></li>
+            <li><code>STUDENT_ID</code><span class="key-tag fk">FK → STUDENT</span></li>
+            <li><code>SUBJ_ID</code><span class="key-tag fk">FK → SUBJECT</span></li>
+            <li><code>MARK</code> — оценка (2–5; может быть NULL)</li>
+            <li><code>EXAM_DATE</code> — дата экзамена</li>
+          </ul>
+        </div>
+        <div class="schema-table">
+          <p class="schema-name">LECTURER — преподаватели</p>
+          <ul class="schema-cols">
+            <li><code>LECTURER_ID</code><span class="key-tag pk">PK</span></li>
+            <li><code>SURNAME</code> — фамилия</li>
+            <li><code>NAME</code> — имя</li>
+            <li><code>CITY</code> — город</li>
+            <li><code>UNIV_ID</code><span class="key-tag fk">FK → UNIVERSITY</span></li>
+          </ul>
+        </div>
+        <div class="schema-table">
+          <p class="schema-name">SUBJ_LECT — кто что читает</p>
+          <ul class="schema-cols">
+            <li><code>LECTURER_ID</code><span class="key-tag fk">FK → LECTURER</span></li>
+            <li><code>SUBJ_ID</code><span class="key-tag fk">FK → SUBJECT</span></li>
+            <li>Связующая таблица «многие ко многим»: у одного преподавателя может быть много предметов, у предмета — много преподавателей.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout key">
+        <span class="callout-title">Главные связи</span>
+        <ul>
+          <li><strong>STUDENT → UNIVERSITY</strong> по <code>UNIV_ID</code>: где учится студент.</li>
+          <li><strong>STUDENT → EXAM_MARKS → SUBJECT</strong>: студент → его экзамены → предметы.</li>
+          <li><strong>UNIVERSITY → LECTURER → SUBJ_LECT → SUBJECT</strong>: университет → преподаватели → читаемые предметы.</li>
+          <li><strong>STUDENT → SUBJECT</strong> напрямую не связаны: в задачах без JOIN их связывают по смыслу «курс студента = семестр предмета».</li>
+        </ul>
+      </div>
+
+      <h3>В каком порядке СУБД выполняет запрос</h3>
+      <div class="state-flow" aria-label="Порядок выполнения SQL">
+        <span class="state-node accent">FROM / JOIN</span><span class="state-arrow">→</span>
+        <span class="state-node">WHERE</span><span class="state-arrow">→</span>
+        <span class="state-node">GROUP BY</span><span class="state-arrow">→</span>
+        <span class="state-node">HAVING</span><span class="state-arrow">→</span>
+        <span class="state-node">SELECT</span><span class="state-arrow">→</span>
+        <span class="state-node ok">ORDER BY</span>
+      </div>
+      <ul>
+        <li>Пишем запрос мы в другом порядке (<code>SELECT ... FROM ... WHERE ...</code>), но выполняются части именно так.</li>
+        <li>Алиасы столбцов из <code>SELECT</code> обычно нельзя использовать в <code>WHERE</code> и <code>HAVING</code> (исключение — <code>ORDER BY</code>).</li>
+        <li>Агрегатные функции (<code>COUNT</code>, <code>SUM</code>, <code>MIN</code>, <code>MAX</code>) считаются после <code>GROUP BY</code>; фильтр по ним — только в <code>HAVING</code>.</li>
+        <li><code>ORDER BY</code> применяется последним; в <code>UNION</code>-запросе он пишется один раз в самом конце.</li>
+      </ul>
+
+      <h3>Синтаксические привычки, которые экономят время</h3>
+      <ul>
+        <li><strong>Квалифицируйте столбцы</strong> в запросах с несколькими таблицами: <code>STUDENT.NAME</code>, <code>UNIVERSITY.NAME</code> — иначе <code>ambiguous column</code>.</li>
+        <li><strong>Строковые литералы</strong> — в одинарных кавычках: <code>'Поротиков'</code>, <code>'Физика'</code>, <code>'Омск'</code>.</li>
+        <li><strong>NULL</strong> проверяется через <code>IS NULL</code>, а не <code>= NULL</code>; сортировка с NULL регулируется <code>NULLS FIRST</code> / <code>NULLS LAST</code> (в PostgreSQL по умолчанию <code>NULLS LAST</code> при <code>ASC</code>).</li>
+        <li><strong>Точка с запятой</strong> не нужна, если вы вставляете один запрос в поле SQL-тренажёра; в конце <code>UNION</code> ставится один <code>ORDER BY</code>.</li>
+        <li><strong>Псевдонимы</strong> (<code>AS ...</code>) нужны для вычисляемых столбцов и подзапросов; в PostgreSQL подзапрос в <code>FROM</code> обязан иметь псевдоним.</li>
+      </ul>
+
+      <div class="task-links"><span class="task-links-label">Начать практику:</span>
+        <a class="task-chip" href="#test/j1">Задача 12.1 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n1">Задача 13.1 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u1">Задача 16.1 <span class="arrow">→</span></a>
+      </div>
+    </section>
+
+    <!-- ============================== ТЕМА 2 ============================== -->
+    <section class="theory-section card" id="t2">
+      <p class="section-kicker">Тема 2 из 6 · Блок 12 (14 задач)</p>
+      <h2>Соединение таблиц без JOIN</h2>
+      <p class="lead">В блоке 12 запрещён оператор <code>JOIN</code>. Таблицы перечисляются в <code>FROM</code> через запятую, а условия связи и фильтрации записываются в <code>WHERE</code>. Это старый «неявный» способ соединения.</p>
+
+      <h3>Декартово произведение</h3>
+      <p>Если в <code>FROM</code> указать две таблицы и не написать условие в <code>WHERE</code>, каждая строка первой таблицы соединится с каждой строкой второй:</p>
+      <pre class="sql-code"><code>SELECT STUDENT.SURNAME, UNIVERSITY.UNIV_NAME
+FROM STUDENT, UNIVERSITY</code></pre>
+      <p>Количество строк = произведение числа строк в таблицах. Это почти всегда ошибка: например, вместо списка студентов и их университетов получится огромная таблица всех сочетаний.</p>
+
+      <h3>Неявное соединение через WHERE</h3>
+      <p>Добавляем условие равенства по общему полю — получаем экви-соединение:</p>
+      <pre class="sql-code"><code>SELECT STUDENT.SURNAME, UNIVERSITY.UNIV_NAME
+FROM STUDENT, UNIVERSITY
+WHERE STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID
+  AND STUDENT.CITY &lt;&gt; UNIVERSITY.CITY
+ORDER BY STUDENT.SURNAME</code></pre>
+      <p>Соединять можно и не по внешнему ключу, а по смыслу задачи. В задаче 12.1 студенты и предметы связываются условием <code>STUDENT.KURS = SUBJECT.SEMESTER</code>.</p>
+
+      <h3>Три и более таблиц</h3>
+      <p>Для цепочки <code>STUDENT → EXAM_MARKS → SUBJECT</code> нужно <strong>два</strong> условия связи:</p>
+      <pre class="sql-code"><code>SELECT STUDENT.SURNAME, STUDENT.NAME, SUBJECT.SUBJ_NAME, EXAM_MARKS.MARK
+FROM STUDENT, SUBJECT, EXAM_MARKS
+WHERE STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+  AND SUBJECT.SUBJ_ID = EXAM_MARKS.SUBJ_ID</code></pre>
+      <div class="callout warn">
+        <span class="callout-title">Частая ошибка</span>
+        Забыли одно условие связи — и строки начинают размножаться. Соединяя <code>N</code> таблиц по цепочке, проверяйте, что в <code>WHERE</code> есть <code>N − 1</code> условий связи (плюс отдельные фильтры).
+      </div>
+
+      <h3>Агрегаты и подзапросы без JOIN</h3>
+      <p>GROUP BY и подзапросы отлично работают и без <code>JOIN</code>. Например, нагрузка преподавателей в блоке 12 считается так:</p>
+      <pre class="sql-code"><code>SELECT LECTURER.SURNAME, SUM(SUBJECT.HOUR)
+FROM LECTURER, SUBJ_LECT, SUBJECT
+WHERE LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+  AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+GROUP BY LECTURER.LECTURER_ID, LECTURER.SURNAME</code></pre>
+      <p>Сравнение с нагрузкой конкретного преподавателя (Комовой) делается подзапросом в <code>HAVING</code>, а «самый молодой студент» — коррелированным подзапросом с <code>MAX(BIRTHDAY)</code>.</p>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Что нужно</th><th>Как сделать без JOIN</th></tr></thead>
+        <tbody>
+          <tr><td>Соединить две таблицы</td><td><code>FROM A, B WHERE A.key = B.key</code></td></tr>
+          <tr><td>Соединить три таблицы</td><td>Два условия в <code>WHERE</code> по цепочке внешних ключей</td></tr>
+          <tr><td>Посчитать количество/сумму по группам</td><td><code>GROUP BY</code> + <code>COUNT/SUM</code>; фильтр по агрегату — в <code>HAVING</code></td></tr>
+          <tr><td>Найти максимум/минимум в группе</td><td>Коррелированный подзапрос с <code>MAX/MIN</code> или <code>&gt;= ALL</code></td></tr>
+          <tr><td>Проверить наличие записей</td><td><code>EXISTS</code> / <code>NOT EXISTS</code> с коррелированным подзапросом</td></tr>
+          <tr><td>Убрать повторы</td><td><code>DISTINCT</code> или <code>GROUP BY</code> по нужным столбцам</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout tip">
+        <span class="callout-title">Как проверять себя в блоке 12</span>
+        В каждом запросе блока 12 не должно быть слова <code>JOIN</code>. Если вы привыкли писать <code>JOIN</code>, перепишите связь как <code>FROM A, B WHERE ...</code> — логика та же, синтаксис другой.
+      </div>
+
+      <div class="task-links"><span class="task-links-label">Задачи блока 12:</span>
+        <a class="task-chip" href="#test/j1">12.1 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j2">12.2 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j3">12.3 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j4">12.4 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j5">12.5 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j6">12.6 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j7">12.7 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j8">12.8 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j9">12.9 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j10">12.10 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j11">12.11 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j12">12.12 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j13">12.13 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j14">12.14 <span class="arrow">→</span></a>
+      </div>
+    </section>
+
+    <!-- ============================== ТЕМА 3 ============================== -->
+    <section class="theory-section card" id="t3">
+      <p class="section-kicker">Тема 3 из 6 · Блок 13 (16 задач)</p>
+      <h2>JOIN: INNER, LEFT и цепочки таблиц</h2>
+      <p class="lead"><code>JOIN</code> делает то же соединение, но связь описывается рядом с таблицей — в <code>ON</code>. Главное новое: <strong>LEFT JOIN</strong> сохраняет строки левой таблицы, даже если справа совпадений нет.</p>
+
+      <h3>INNER JOIN</h3>
+      <pre class="sql-code"><code>SELECT STUDENT.SURNAME, STUDENT.NAME, UNIVERSITY.UNIV_NAME
+FROM STUDENT
+JOIN UNIVERSITY ON STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID
+ORDER BY UNIVERSITY.UNIV_NAME, STUDENT.SURNAME</code></pre>
+      <p><code>JOIN</code> без уточнения — это <code>INNER JOIN</code>: в результат попадают только пары строк, для которых условие <code>ON</code> истинно. Цепочка из трёх таблиц — два <code>JOIN</code>:</p>
+      <pre class="sql-code"><code>SELECT STUDENT.SURNAME, STUDENT.NAME, SUBJECT.SUBJ_NAME, EXAM_MARKS.MARK
+FROM STUDENT
+JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+JOIN SUBJECT ON SUBJECT.SUBJ_ID = EXAM_MARKS.SUBJ_ID
+WHERE EXAM_MARKS.MARK &gt; 2</code></pre>
+
+      <h3>LEFT JOIN: когда нужны все строки слева</h3>
+      <p>Фразы «всех студентов», «включая экзамены, по которым оценки не получены» — сигнал использовать <code>LEFT JOIN</code>:</p>
+      <pre class="sql-code"><code>SELECT STUDENT.SURNAME, STUDENT.NAME, SUBJECT.SUBJ_NAME, EXAM_MARKS.MARK
+FROM STUDENT
+LEFT JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+LEFT JOIN SUBJECT ON EXAM_MARKS.SUBJ_ID = SUBJECT.SUBJ_ID
+ORDER BY EXAM_MARKS.MARK NULLS FIRST</code></pre>
+      <div class="callout warn">
+        <span class="callout-title">Тонкость LEFT JOIN</span>
+        <ul>
+          <li>Оба соединения в цепочке должны быть <code>LEFT</code>, если нужно сохранить студентов без экзаменов: иначе второй <code>JOIN</code> отбросит строки с <code>EXAM_MARKS.SUBJ_ID IS NULL</code>.</li>
+          <li>Условие на правую таблицу (<code>EXAM_MARKS.MARK &gt; 2</code>) в <code>WHERE</code> превращает <code>LEFT JOIN</code> в <code>INNER</code> (строки с NULL не проходят проверку). Если фильтр должен сохранять левые строки, его пишут в <code>ON</code>.</li>
+          <li>Для сортировки, где NULL должны идти первыми (как в задачах 13.1, 13.2, 13.5, 13.8), используйте <code>NULLS FIRST</code> в PostgreSQL.</li>
+        </ul>
+      </div>
+
+      <h3>Соединение по нескольким таблицам и сравнение городов</h3>
+      <p>В задаче 13.11 в выводе два столбца <code>CITY</code> — студента и университета; оба нужно квалифицировать и сравнивать через <code>&lt;&gt;</code> (или <code>!=</code>):</p>
+      <pre class="sql-code"><code>SELECT STUDENT.SURNAME, STUDENT.NAME, STUDENT.CITY,
+       UNIVERSITY.UNIV_NAME, UNIVERSITY.CITY
+FROM STUDENT
+JOIN UNIVERSITY ON STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID
+WHERE STUDENT.CITY &lt;&gt; UNIVERSITY.CITY
+ORDER BY STUDENT.SURNAME, STUDENT.NAME</code></pre>
+      <p>В задачах 13.10 и 13.12 одинаковый смысл: студенты + название их университета, сортировка по университету и фамилии. В 13.13 и 13.14 — университеты и их преподаватели.</p>
+
+      <h3>JOIN + GROUP BY</h3>
+      <p>Если после соединения нужна агрегация, группируйте по ключу и всем неагрегированным столбцам из <code>SELECT</code>. Пример 13.16 — нагрузка преподавателя по семестрам:</p>
+      <pre class="sql-code"><code>SELECT LECTURER.SURNAME, LECTURER.NAME, SUBJECT.SEMESTER, SUM(SUBJECT.HOUR)
+FROM LECTURER
+JOIN SUBJ_LECT ON LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+JOIN SUBJECT ON SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+GROUP BY LECTURER.LECTURER_ID, LECTURER.SURNAME, LECTURER.NAME, SUBJECT.SEMESTER</code></pre>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Ситуация из задачи</th><th>Что использовать</th></tr></thead>
+        <tbody>
+          <tr><td>«Все студенты», «включая экзамены без оценки» (13.1, 13.2, 13.5, 13.8)</td><td><code>LEFT JOIN</code> (оба соединения — LEFT)</td></tr>
+          <tr><td>Только сдававшие / с оценкой &gt; 2 (13.3, 13.4, 13.9)</td><td><code>INNER JOIN</code> + <code>WHERE MARK &gt; 2</code></td></tr>
+          <tr><td>Студенты и их университет (13.10, 13.12)</td><td><code>JOIN ... ON STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID</code></td></tr>
+          <tr><td>Преподаватели университета (13.13, 13.14)</td><td><code>JOIN LECTURER ON UNIVERSITY.UNIV_ID = LECTURER.UNIV_ID</code></td></tr>
+          <tr><td>Только положительные оценки (13.15)</td><td><code>JOIN</code> + <code>GROUP BY</code> + <code>HAVING MIN(MARK) &gt; 2</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="task-links"><span class="task-links-label">Задачи блока 13:</span>
+        <a class="task-chip" href="#test/n1">13.1 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n2">13.2 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n3">13.3 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n4">13.4 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n5">13.5 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n6">13.6 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n7">13.7 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n8">13.8 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n9">13.9 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n10">13.10 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n11">13.11 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n12">13.12 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n13">13.13 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n14">13.14 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n15">13.15 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n16">13.16 <span class="arrow">→</span></a>
+      </div>
+    </section>
+
+    <!-- ============================== ТЕМА 4 ============================== -->
+    <section class="theory-section card" id="t4">
+      <p class="section-kicker">Тема 4 из 6 · сквозная по всем блокам</p>
+      <h2>Группировка, подзапросы и сравнение с MAX/MIN</h2>
+      <p class="lead">Большая часть сложных задач — это либо агрегация по группам, либо поиск «лучшего/худшего/последнего/первого» внутри группы. Разберём оба приёма.</p>
+
+      <h3>GROUP BY и HAVING</h3>
+      <ul>
+        <li><strong>WHERE</strong> фильтрует строки <em>до</em> группировки; <strong>HAVING</strong> — уже готовые группы <em>после</em>.</li>
+        <li>В <code>SELECT</code> можно выводить только столбцы из <code>GROUP BY</code> и агрегаты (<code>COUNT</code>, <code>SUM</code>, <code>MIN</code>, <code>MAX</code>).</li>
+        <li><code>COUNT(*)</code> считает строки; <code>COUNT(DISTINCT col)</code> — различные значения.</li>
+      </ul>
+      <pre class="sql-code"><code>SELECT LECTURER.SURNAME, SUM(SUBJECT.HOUR)
+FROM LECTURER, SUBJ_LECT, SUBJECT
+WHERE LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+  AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+GROUP BY LECTURER.LECTURER_ID, LECTURER.SURNAME
+HAVING SUM(SUBJECT.HOUR) &gt; (
+  SELECT SUM(SUBJECT.HOUR)
+  FROM LECTURER, SUBJ_LECT, SUBJECT
+  WHERE LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+    AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+    AND LECTURER.SURNAME = 'Комова'
+)</code></pre>
+      <p>Так решается задача 12.6. В 12.4 считаем <code>COUNT(DISTINCT SUBJECT.SEMESTER) &gt;= 2</code>, в 12.5 — <code>COUNT(DISTINCT LECTURER_ID) &gt;= 2</code>, в 12.14 — «ровно один предмет» (<code>= 1</code>).</p>
+
+      <h3>Максимум, минимум, первый и последний в группе</h3>
+      <p>Наивная ошибка — сравнить оценку с глобальным максимумом по всей таблице:</p>
+      <div class="two-col">
+        <div class="panel bad">
+          <h4>Неправильно</h4>
+          <pre class="sql-code"><code>WHERE MARK = (SELECT MAX(MARK) FROM EXAM_MARKS)</code></pre>
+          <p>Найдёт всех, у кого 5, но не проверит, что это максимум <strong>именно по данному предмету</strong> (и не сработает, если максимум по предмету — 4).</p>
+        </div>
+        <div class="panel good">
+          <h4>Правильно</h4>
+          <pre class="sql-code"><code>WHERE MARK = (
+  SELECT MAX(E2.MARK)
+  FROM EXAM_MARKS AS E2
+  WHERE E2.SUBJ_ID = SUBJECT.SUBJ_ID
+)</code></pre>
+          <p>Подзапрос коррелирован с внешним предметом: для каждого предмета считается свой максимум.</p>
+        </div>
+      </div>
+      <p>По этой схеме решаются 13.6 (максимальная оценка по предмету), 13.7 (последняя дата экзамена — <code>MAX(EXAM_DATE)</code>), 13.9 (первая дата среди положительных — <code>MIN(EXAM_DATE) ... AND MARK &gt; 2</code>), 12.13 (самый молодой — <code>MAX(BIRTHDAY)</code>), 16.1, 16.4, 16.5 (минимум/максимум рейтинга, стипендии, даты рождения).</p>
+      <div class="callout tip">
+        <span class="callout-title">Альтернатива</span>
+        Вместо <code>= MAX(...)</code> можно написать <code>&gt;= ALL (SELECT ...)</code> — результат тот же. Главное — коррелировать подзапрос по группе (предмету, городу, курсу, университету).
+      </div>
+
+      <h3>Только положительные оценки и дубликаты</h3>
+      <pre class="sql-code"><code>SELECT STUDENT.SURNAME, STUDENT.NAME
+FROM STUDENT
+JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+GROUP BY STUDENT.STUDENT_ID, STUDENT.SURNAME, STUDENT.NAME
+HAVING MIN(EXAM_MARKS.MARK) &gt; 2
+ORDER BY STUDENT.SURNAME, STUDENT.NAME</code></pre>
+      <p>Задача 13.15: <code>JOIN</code> + <code>GROUP BY</code> по студенту одновременно убирает дубликаты строк, а <code>HAVING MIN(MARK) &gt; 2</code> означает «все оценки 3, 4 или 5». Альтернатива — <code>SELECT DISTINCT</code> + <code>NOT EXISTS (... MARK &lt; 3)</code>.</p>
+      <p>В задаче 12.8 нужны <strong>два уровня</strong> агрегации: внутренний — «в семестре не менее двух пятёрок», внешний — «таких семестров не менее двух».</p>
+
+      <h3>Два уровня: пример 12.8</h3>
+      <pre class="sql-code"><code>SELECT STUDENT_ID, SURNAME
+FROM (
+  SELECT STUDENT.STUDENT_ID, STUDENT.SURNAME, SUBJECT.SEMESTER
+  FROM STUDENT, EXAM_MARKS, SUBJECT
+  WHERE STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+    AND EXAM_MARKS.SUBJ_ID = SUBJECT.SUBJ_ID
+    AND EXAM_MARKS.MARK = 5
+  GROUP BY STUDENT.STUDENT_ID, STUDENT.SURNAME, SUBJECT.SEMESTER
+  HAVING COUNT(*) &gt;= 2
+) AS excellent
+GROUP BY STUDENT_ID, SURNAME
+HAVING COUNT(*) &gt;= 2
+ORDER BY STUDENT_ID</code></pre>
+
+      <div class="callout warn">
+        <span class="callout-title">Опечатки и формулировки в исходных задачах</span>
+        <ul>
+          <li>В 13.16 «имени студента» — на самом деле имя <strong>преподавателя</strong>; сортируем по <code>SURNAME, NAME</code> преподавателя и семестру.</li>
+          <li>«Две или более отличных оценок» (12.8) — оценки, равные 5.</li>
+          <li>«Упорядочить по полю name» в 16.6/16.7 — по названию университета <code>UNIV_NAME</code>.</li>
+          <li>В 12.10 и 16.1/16.4/16.5 одинаковые значения могут давать несколько строк — не удаляйте их через <code>DISTINCT</code>, если эталон допускает повторы.</li>
+        </ul>
+      </div>
+
+      <div class="task-links"><span class="task-links-label">Задачи с группировкой и подзапросами:</span>
+        <a class="task-chip" href="#test/j3">12.3 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j4">12.4 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j5">12.5 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j6">12.6 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j7">12.7 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j8">12.8 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j11">12.11 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j12">12.12 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j13">12.13 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/j14">12.14 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n6">13.6 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n7">13.7 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n9">13.9 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n15">13.15 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/n16">13.16 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u3">16.3 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u9">16.9 <span class="arrow">→</span></a>
+      </div>
+    </section>
+
+    <!-- ============================== ТЕМА 5 ============================== -->
+    <section class="theory-section card" id="t5">
+      <p class="section-kicker">Тема 5 из 6 · Блок 16 (10 задач)</p>
+      <h2>UNION и UNION ALL</h2>
+      <p class="lead"><code>UNION</code> объединяет результаты двух и более <code>SELECT</code> в одно множество строк. <code>UNION ALL</code> делает то же, но не удаляет дубликаты — это быстрее и часто именно то, что нужно.</p>
+
+      <h3>Правила UNION</h3>
+      <ul>
+        <li>Во всех ветвях должно быть <strong>одинаковое число столбцов</strong> с совместимыми типами.</li>
+        <li>Порядок столбцов должен совпадать по смыслу: первый с первым, второй со вторым и т. д.</li>
+        <li>Имена столбцов результата берутся из <strong>первой</strong> ветви; псевдонимы в остальных ветвях не обязательны.</li>
+        <li><code>ORDER BY</code> пишется <strong>один раз в конце</strong> и применяется ко всему объединению. В PostgreSQL в нём можно использовать имена выходных столбцов.</li>
+        <li><code>UNION</code> удаляет полные дубликаты строк; <code>UNION ALL</code> сохраняет все строки. Если категории/метки разные, строки не совпадают, и <code>UNION ALL</code> безопасен.</li>
+        <li>Нельзя ставить <code>;</code> между ветвями. Если нужен <code>ORDER BY</code>/<code>LIMIT</code> внутри ветви, ветвь оборачивают в подзапрос.</li>
+      </ul>
+
+      <h3>Метки и несколько выборок</h3>
+      <p>Литеральный столбец-метка — обычный способ разделить строки объединения по смыслу:</p>
+      <pre class="sql-code"><code>SELECT STUDENT.SURNAME, STUDENT.NAME, 'студент' AS COMMENT
+FROM STUDENT
+JOIN UNIVERSITY ON STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID
+WHERE UNIVERSITY.UNIV_NAME = 'Воронежский государственный университет'
+UNION ALL
+SELECT LECTURER.SURNAME, LECTURER.NAME, 'преподаватель'
+FROM LECTURER
+JOIN UNIVERSITY ON LECTURER.UNIV_ID = UNIVERSITY.UNIV_ID
+WHERE UNIVERSITY.UNIV_NAME = 'Воронежский государственный университет'
+ORDER BY SURNAME, NAME</code></pre>
+
+      <h3>Минимум и максимум по городам (16.1)</h3>
+      <pre class="sql-code"><code>SELECT UNIVERSITY.UNIV_NAME, UNIVERSITY.CITY, UNIVERSITY.RATING, 'max' AS "TYPE"
+FROM UNIVERSITY
+WHERE UNIVERSITY.RATING = (
+  SELECT MAX(UNIVERSITY_2.RATING)
+  FROM UNIVERSITY AS UNIVERSITY_2
+  WHERE UNIVERSITY_2.CITY = UNIVERSITY.CITY
+)
+UNION
+SELECT UNIVERSITY.UNIV_NAME, UNIVERSITY.CITY, UNIVERSITY.RATING, 'min' AS "TYPE"
+FROM UNIVERSITY
+WHERE UNIVERSITY.RATING = (
+  SELECT MIN(UNIVERSITY_2.RATING)
+  FROM UNIVERSITY AS UNIVERSITY_2
+  WHERE UNIVERSITY_2.CITY = UNIVERSITY.CITY
+)
+ORDER BY UNIV_NAME, "TYPE"</code></pre>
+
+      <h3>Подсчёт категорий через UNION ALL (16.3 и 16.9)</h3>
+      <p>Когда нужны взаимоисключающие категории, удобно сделать по отдельному <code>SELECT</code> на категорию и объединить их:</p>
+      <pre class="sql-code"><code>SELECT 'Не сдавал' AS "Успеваемость", COUNT(*) AS "Количество"
+FROM STUDENT
+WHERE NOT EXISTS (
+  SELECT 1 FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+)
+UNION ALL
+SELECT 'Успевает', COUNT(*)
+FROM STUDENT
+WHERE EXISTS (
+  SELECT 1 FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+)
+AND NOT EXISTS (
+  SELECT 1 FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+    AND EXAM_MARKS.MARK &lt; 3
+)
+UNION ALL
+SELECT 'Не успевает', COUNT(DISTINCT STUDENT.STUDENT_ID)
+FROM STUDENT
+JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+WHERE EXAM_MARKS.MARK &lt; 3
+ORDER BY "Количество"</code></pre>
+      <p>В 16.9 аналогично строится список студентов с метками <code>'не сдавал'</code>, <code>'не успевает'</code>, <code>'успевает'</code>.</p>
+
+      <h3>Полный список с подписью (16.6 и 16.7)</h3>
+      <div class="two-col">
+        <div class="panel">
+          <h4>Вариант с UNION ALL</h4>
+          <pre class="sql-code"><code>SELECT U.UNIV_NAME, S.SURNAME, S.NAME
+FROM UNIVERSITY U
+JOIN STUDENT S ON U.UNIV_ID = S.UNIV_ID
+UNION ALL
+SELECT U.UNIV_NAME, 'Студентов нет', NULL
+FROM UNIVERSITY U
+WHERE NOT EXISTS (
+  SELECT 1 FROM STUDENT S
+  WHERE S.UNIV_ID = U.UNIV_ID
+)
+ORDER BY UNIV_NAME</code></pre>
+        </div>
+        <div class="panel">
+          <h4>Вариант с LEFT JOIN + COALESCE</h4>
+          <pre class="sql-code"><code>SELECT U.UNIV_NAME,
+       COALESCE(S.SURNAME, 'Студентов нет') AS SURNAME,
+       S.NAME
+FROM UNIVERSITY U
+LEFT JOIN STUDENT S ON U.UNIV_ID = S.UNIV_ID
+ORDER BY U.UNIV_NAME</code></pre>
+        </div>
+      </div>
+      <p>Оба варианта дают один результат: для университетов без студентов во второй столбец попадает фраза, третий остаётся <code>NULL</code>. В задаче 16.7 то же самое для <code>LECTURER</code> и фразы <code>'Преподавателей нет'</code>.</p>
+
+      <h3>Другие UNION-задачи</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Задача</th><th>Идея</th></tr></thead>
+        <tbody>
+          <tr><td>16.2</td><td>Студенты ВГУ + преподаватели ВГУ, метки «студент»/«преподаватель», <code>UNION ALL</code></td></tr>
+          <tr><td>16.4</td><td>Для каждого курса — строки с <code>max</code> и <code>min</code> стипендией; сортировка по курсу, стипендии, фамилии, имени</td></tr>
+          <tr><td>16.5</td><td>Самый старший (<code>MIN(BIRTHDAY)</code>) и самый младший (<code>MAX(BIRTHDAY)</code>) на курсе; столбец <code>AGE</code></td></tr>
+          <tr><td>16.8</td><td>Два непересекающихся условия <code>RATING &gt;= 300</code> и <code>RATING &lt; 300</code>; метки «высокий»/«низкий»; сортировка по CITY, RATING, UNIV_NAME</td></tr>
+          <tr><td>16.10</td><td>Студенты и преподаватели из Омска; метки в 4-м столбце; <code>ORDER BY COMMENT, SURNAME, NAME</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout warn">
+        <span class="callout-title">Частые ошибки UNION</span>
+        <ul>
+          <li>Разное число столбцов или несовместимые типы в ветвях.</li>
+          <li>Несколько <code>ORDER BY</code> — нужен один в конце.</li>
+          <li><code>UNION</code> вместо <code>UNION ALL</code>, когда метки одинаковы/строки должны дублироваться (или наоборот — лишние дубликаты).</li>
+          <li>Сортировка по столбцу, которого нет в выходном списке <code>UNION</code>.</li>
+        </ul>
+      </div>
+
+      <div class="task-links"><span class="task-links-label">Задачи блока 16:</span>
+        <a class="task-chip" href="#test/u1">16.1 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u2">16.2 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u3">16.3 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u4">16.4 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u5">16.5 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u6">16.6 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u7">16.7 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u8">16.8 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u9">16.9 <span class="arrow">→</span></a>
+        <a class="task-chip" href="#test/u10">16.10 <span class="arrow">→</span></a>
+      </div>
+    </section>
+
+    <!-- ============================== ТЕМА 6 ============================== -->
+    <section class="theory-section card" id="t6">
+      <p class="section-kicker">Финишная прямая</p>
+      <h2>Шпаргалка и как отвечать в Moodle</h2>
+      <p class="lead">Короткая карта приёмов для всех 40 задач и список того, что чаще всего ломает ответ в SQL-тренажёре Moodle.</p>
+
+      <div class="table-wrap sql-pattern-table">
+        <table>
+          <thead><tr><th>Что требуется</th><th>Приём</th><th>Задачи</th></tr></thead>
+          <tbody>
+            <tr><td>Соединить таблицы без <code>JOIN</code></td><td><code>FROM A, B WHERE A.key = B.key</code></td><td>12.1–12.14</td></tr>
+            <tr><td>Соединить три и более таблиц</td><td>Цепочка условий в <code>WHERE</code> или несколько <code>JOIN ... ON</code></td><td>12.2, 12.4, 13.3, 13.16</td></tr>
+            <tr><td>«Все студенты», «включая экзамены без оценки»</td><td><code>LEFT JOIN</code> (в цепочке — все соединения LEFT)</td><td>13.1, 13.2, 13.5, 13.8</td></tr>
+            <tr><td>Только положительные оценки</td><td><code>WHERE MARK &gt; 2</code> для отдельных экзаменов или <code>GROUP BY ... HAVING MIN(MARK) &gt; 2</code> для студентов</td><td>13.3, 13.4, 13.9, 13.15</td></tr>
+            <tr><td>Максимум/минимум по группе</td><td>Коррелированный подзапрос <code>= (SELECT MAX/MIN(...) ... WHERE group = внешняя группа)</code></td><td>12.13, 13.6, 13.7, 13.9, 16.1, 16.4, 16.5</td></tr>
+            <tr><td>«Два и более», «ровно один»</td><td><code>GROUP BY ... HAVING COUNT(...) &gt;= 2</code> или <code>= 1</code>; при подсчёте разных сущностей — <code>COUNT(DISTINCT ...)</code></td><td>12.4, 12.5, 12.14, 13.16</td></tr>
+            <tr><td>Два уровня агрегации</td><td>Подзапрос в <code>FROM</code> + внешний <code>GROUP BY/HAVING</code></td><td>12.8</td></tr>
+            <tr><td>Сравнить с нагрузкой конкретного преподавателя</td><td>Агрегат в <code>HAVING</code> + скалярный подзапрос</td><td>12.6</td></tr>
+            <tr><td>Полный список с подписью «нет данных»</td><td><code>LEFT JOIN</code> + <code>COALESCE</code> или <code>UNION ALL</code> + <code>NOT EXISTS</code></td><td>16.6, 16.7</td></tr>
+            <tr><td>Несколько выборок с метками</td><td><code>UNION ALL</code>, литеральный столбец-метка, один <code>ORDER BY</code> в конце</td><td>16.1–16.10</td></tr>
+            <tr><td>Сортировка с NULL в начале</td><td><code>ORDER BY ... NULLS FIRST</code> (PostgreSQL)</td><td>13.1, 13.2, 13.5, 13.8, 16.8</td></tr>
+            <tr><td>Убрать повторы строк</td><td><code>DISTINCT</code> или <code>GROUP BY</code>; не добавлять <code>DISTINCT</code> туда, где эталон ждёт повторы</td><td>12.3, 12.9, 12.14, 13.15</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <div class="panel good">
+          <h4>Чек-лист перед проверкой</h4>
+          <ul class="checklist-good">
+            <li>Все таблицы из условия присутствуют, связи по ключам заданы.</li>
+            <li>Для «всех» и «включая отсутствующие» — <code>LEFT JOIN</code>.</li>
+            <li>Фильтр по строкам — в <code>WHERE</code>, по агрегатам — в <code>HAVING</code>.</li>
+            <li>Все неагрегированные столбцы из <code>SELECT</code> есть в <code>GROUP BY</code>.</li>
+            <li>Подзапросы для MAX/MIN коррелированы с группой.</li>
+            <li>В <code>UNION</code> одинаковое число столбцов и один <code>ORDER BY</code> в конце.</li>
+            <li>Сортировка и <code>NULLS FIRST</code> — как в условии/эталоне.</li>
+            <li>В блоке 12 нет слова <code>JOIN</code>.</li>
+          </ul>
+        </div>
+        <div class="panel bad">
+          <h4>Частые причины «неверно»</h4>
+          <ul class="checklist-good">
+            <li>Забыто условие связи → декартово произведение.</li>
+            <li><code>INNER JOIN</code> вместо <code>LEFT JOIN</code> там, где нужны все студенты.</li>
+            <li><code>COUNT(*)</code> без <code>DISTINCT</code> считает дубликаты.</li>
+            <li>Подзапрос <code>MAX(MARK)</code> без корреляции по предмету.</li>
+            <li>В <code>ORDER BY</code> не хватает столбца или неверное направление.</li>
+            <li>Лишний <code>DISTINCT</code> убирает строки, которые ждёт эталон.</li>
+            <li>Сравнение с NULL через <code>= NULL</code> вместо <code>IS NULL</code>.</li>
+            <li>Строковые литералы в двойных кавычках (в PostgreSQL это идентификатор, а не строка).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout key">
+        <span class="callout-title">Про тренажёр</span>
+        В поле ответа вставляйте один SQL-запрос. Автопроверка смотрит ключевые элементы (таблицы, условия, JOIN/LEFT JOIN, GROUP BY/HAVING, UNION, сортировку) и показывает, что не найдено; эталон и разбор открываются после проверки. Если ваш запрос отличается от эталона, но даёт те же столбцы и строки — это нормально: ориентируйтесь на смысл и на вывод, который требует условие.
+      </div>
+
+      <div class="hero-actions" style="margin-top:16px">
+        <a class="btn btn-primary" href="#test">Перейти к практике →</a>
+        <a class="btn btn-secondary" href="#test/j1">Блок 12 · с задачи 1</a>
+        <a class="btn btn-secondary" href="#test/n1">Блок 13 · с задачи 1</a>
+        <a class="btn btn-secondary" href="#test/u1">Блок 16 · с задачи 1</a>
+      </div>
+    </section>
+  </article>
+</div>
+
+    </section>
+
+    <section class="view" id="view-test" aria-label="Практика" hidden>
+      <div class="test-layout">
+        <aside class="test-side" aria-label="Прогресс и навигация по задачам">
+          <div class="stats-card card">
+            <div class="stats-top"><span>Прогресс</span><strong id="statsLine">Пройдено 0 из 40</strong></div>
+            <div class="progress" role="progressbar" aria-label="Пройдено задач" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><span id="statsBar"></span></div>
+            <div class="stat-grid">
+              <div class="stat ok"><strong id="statCorrect">0</strong><span>верно</span></div>
+              <div class="stat warn"><strong id="statPartial">0</strong><span>частично</span></div>
+              <div class="stat bad"><strong id="statWrong">0</strong><span>ошибки</span></div>
+            </div>
+            <div class="score-line"><span>Баллы</span><strong id="statScore">0 / 0</strong></div>
+          </div>
+
+          <div class="nav-card card">
+            <div class="nav-head">
+              <strong>Навигатор</strong>
+              <button type="button" class="link-btn" id="navToggle" aria-expanded="true" aria-controls="navBody">Свернуть</button>
+            </div>
+            <div class="nav-body" id="navBody">
+              <div id="questionNav"></div>
+              <div class="legend" aria-label="Обозначения статусов">
+                <span><i class="legend-dot"></i>не решён</span>
+                <span><i class="legend-dot correct"></i>верно</span>
+                <span><i class="legend-dot partial"></i>частично</span>
+                <span><i class="legend-dot incorrect"></i>ошибка</span>
+                <span><i class="legend-dot current"></i>текущий</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="resetProgress" class="btn btn-ghost btn-danger">Сбросить прогресс</button>
+        </aside>
+
+        <section class="test-main" id="testMain" aria-label="Задачи по SQL"></section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+/* ==========================================================================
+   sql_core.js — автопроверка SQL по ключевым элементам (без выполнения запроса)
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  function normalizeSql(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/--[^\n\r]*/g, ' ')
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function reTest(re, text) {
+    re.lastIndex = 0;
+    return re.test(text);
+  }
+
+  function reCount(re, text) {
+    var flags = 'g' + (re.ignoreCase ? 'i' : '') + (re.multiline ? 'm' : '');
+    var rx = new RegExp(re.source, flags);
+    var m = text.match(rx);
+    return m ? m.length : 0;
+  }
+
+  /**
+   * Оценивает SQL-ответ.
+   * Возвращает status ('correct'|'partial'|'incorrect'|'empty'),
+   * earned 0..1, checks[{label, ok}], passed, total.
+   */
+  function evaluate(q, raw) {
+    var text = normalizeSql(raw);
+    var checks = q.checks || [];
+    if (!text) {
+      return { status: 'empty', earned: 0, max: 1, checks: [], passed: 0, total: checks.length };
+    }
+    var details = checks.map(function (c) {
+      var ok = true;
+      if (c.all) ok = ok && c.all.every(function (re) { return reTest(re, text); });
+      if (c.any) ok = ok && c.any.some(function (re) { return reTest(re, text); });
+      if (c.none) ok = ok && c.none.every(function (re) { return !reTest(re, text); });
+      if (c.countAtLeast) {
+        ok = ok && c.countAtLeast.every(function (cc) { return reCount(cc.re, text) >= cc.n; });
+      }
+      if (c.countAtMost) {
+        ok = ok && c.countAtMost.every(function (cc) { return reCount(cc.re, text) <= cc.n; });
+      }
+      return { label: c.label, ok: !!ok };
+    });
+    var total = details.length || 1;
+    var passed = details.filter(function (d) { return d.ok; }).length;
+    var earned = passed / total;
+    var status = passed === details.length && details.length > 0 ? 'correct' : (passed > 0 ? 'partial' : 'incorrect');
+    return {
+      status: status, earned: earned, max: 1,
+      checks: details, passed: passed, total: total
+    };
+  }
+
+  var api = { normalizeSql: normalizeSql, evaluate: evaluate };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.SQLCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+/* ==========================================================================
+   data_j.js — блок 12. Соединение таблиц без JOIN (14 задач)
+   ========================================================================== */
+window.SQL_Q_J = [
+  {
+    id: 'j1', block: 'j', num: 1,
+    prompt: 'Напишите запрос для получения списка предметов вместе с фамилиями студентов, изучающих их на соответствующем курсе (без использования JOIN). Отсортируйте по наименованию предмета и фамилии.',
+    expected: 'SUBJ_NAME, SURNAME, NAME, KURS, SEMESTER',
+    reference:
+`SELECT SUBJECT.SUBJ_NAME, STUDENT.SURNAME, STUDENT.NAME, STUDENT.KURS, SUBJECT.SEMESTER
+FROM STUDENT, SUBJECT
+WHERE STUDENT.KURS = SUBJECT.SEMESTER
+ORDER BY SUBJECT.SUBJ_NAME, STUDENT.SURNAME`,
+    explain: '<p>Без <code>JOIN</code> таблицы перечисляются в <code>FROM</code> через запятую, а условие связи пишется в <code>WHERE</code>. Здесь соединяем студентов и предметы по правилу «курс студента = семестр предмета».</p><p><strong>Важно:</strong> без условия в <code>WHERE</code> получится декартово произведение — каждая строка одной таблицы соединится с каждой строкой другой.</p>',
+    checks: [
+      { label: 'Таблицы STUDENT и SUBJECT; JOIN не используется', all: [/\bstudent\b/, /\bsubject\b/], none: [/\bjoin\b/] },
+      { label: 'Обе таблицы перечислены в FROM через запятую', all: [/from\s+[^;]*student[^;]*,[^;]*subject|from\s+[^;]*subject[^;]*,[^;]*student/] },
+      { label: 'Условие STUDENT.KURS = SUBJECT.SEMESTER', all: [/\bkurs\b/, /\bsemester\b/, /=/] },
+      { label: 'В SELECT есть SUBJ_NAME, SURNAME, NAME, KURS, SEMESTER', all: [/\bsubj_name\b/, /\bsurname\b/, /\bname\b/] },
+      { label: 'Сортировка по SUBJ_NAME и SURNAME', all: [/\border\s+by\b/], any: [/order\s+by[^;]*subj_name[^;]*surname/, /order\s+by[^;]*surname[^;]*subj_name/] }
+    ]
+  },
+  {
+    id: 'j2', block: 'j', num: 2,
+    prompt: 'Напишите запрос для получения списка студентов вместе с названиями предметов и оценками, полученными по каждому предмету на экзаменах.',
+    expected: 'SURNAME, NAME, SUBJ_NAME, MARK',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, SUBJECT.SUBJ_NAME, EXAM_MARKS.MARK
+FROM STUDENT, SUBJECT, EXAM_MARKS
+WHERE STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+  AND SUBJECT.SUBJ_ID = EXAM_MARKS.SUBJ_ID
+ORDER BY STUDENT.SURNAME, STUDENT.NAME`,
+    explain: '<p>Цепочка из трёх таблиц: <code>STUDENT → EXAM_MARKS → SUBJECT</code>. В <code>WHERE</code> нужны <strong>два</strong> условия связи по внешним ключам: <code>STUDENT_ID</code> и <code>SUBJ_ID</code>.</p><p>Если забыть одно условие, запрос вернёт лишние комбинации строк. Сортировка в условии не оговорена — <code>ORDER BY</code> добавлен для читаемости.</p>',
+    checks: [
+      { label: 'Таблицы STUDENT, SUBJECT, EXAM_MARKS; без JOIN', all: [/\bstudent\b/, /\bsubject\b/, /\bexam_marks\b/], none: [/\bjoin\b/] },
+      { label: 'Есть связи по STUDENT_ID и SUBJ_ID (два равенства)', all: [/\bstudent_id\b/, /\bsubj_id\b/], countAtLeast: [{ re: /=/g, n: 2 }] },
+      { label: 'Выводятся SURNAME, NAME, SUBJ_NAME, MARK', all: [/\bsurname\b/, /\bname\b/, /\bsubj_name\b/, /\bmark\b/] }
+    ]
+  },
+  {
+    id: 'j3', block: 'j', num: 3,
+    prompt: 'Напишите запрос для получения списка студентов, сдававших экзамены по какому-либо из предметов более одного раза. Отсортируйте по фамилии студента.',
+    expected: 'SURNAME, NAME',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME
+FROM STUDENT
+WHERE EXISTS (
+  SELECT 1
+  FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+  GROUP BY EXAM_MARKS.SUBJ_ID
+  HAVING COUNT(*) > 1
+)
+ORDER BY STUDENT.SURNAME`,
+    explain: '<p>«Более одного раза по какому-либо предмету» — значит, в <code>EXAM_MARKS</code> есть студент с двумя и более строками по одному <code>SUBJ_ID</code>.</p><p><code>EXISTS</code> с группировкой по предмету и <code>HAVING COUNT(*) &gt; 1</code> оставляет студента один раз, даже если у него несколько таких предметов.</p>',
+    checks: [
+      { label: 'Таблицы STUDENT и EXAM_MARKS; без JOIN', all: [/\bstudent\b/, /\bexam_marks\b/], none: [/\bjoin\b/] },
+      { label: 'Группировка/EXISTS по SUBJ_ID с COUNT > 1', all: [/\bcount\s*\(/, />\s*1\b|>=\s*2\b/, /\bsubj_id\b/], any: [/\bexists\s*\(/, /\bgroup\s+by\b/] },
+      { label: 'Выводятся SURNAME и NAME', all: [/\bsurname\b/, /\bname\b/] },
+      { label: 'Сортировка по SURNAME', all: [/order\s+by[^;]*surname/] }
+    ]
+  },
+  {
+    id: 'j4', block: 'j', num: 4,
+    prompt: 'Напишите запрос, выполняющий вывод имён и фамилий преподавателей, проводящих занятия в двух и более семестрах. Отсортируйте по фамилии.',
+    expected: 'SURNAME, NAME',
+    reference:
+`SELECT LECTURER.SURNAME, LECTURER.NAME
+FROM LECTURER, SUBJ_LECT, SUBJECT
+WHERE LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+  AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+GROUP BY LECTURER.LECTURER_ID, LECTURER.SURNAME, LECTURER.NAME
+HAVING COUNT(DISTINCT SUBJECT.SEMESTER) >= 2
+ORDER BY LECTURER.SURNAME`,
+    explain: '<p><code>SUBJ_LECT</code> связывает преподавателя с предметом, а семестр хранится в <code>SUBJECT</code>. Группируем по преподавателю и считаем <strong>различные</strong> семестры: <code>COUNT(DISTINCT SUBJECT.SEMESTER) &gt;= 2</code>.</p><p><code>DISTINCT</code> важен: если преподаватель ведёт два предмета в одном семестре, это всё равно один семестр.</p>',
+    checks: [
+      { label: 'Таблицы LECTURER, SUBJ_LECT, SUBJECT; без JOIN', all: [/\blecturer\b/, /\bsubj_lect\b/, /\bsubject\b/], none: [/\bjoin\b/] },
+      { label: 'Связи по LECTURER_ID и SUBJ_ID', all: [/\blecturer_id\b/, /\bsubj_id\b/], countAtLeast: [{ re: /=/g, n: 2 }] },
+      { label: 'GROUP BY и COUNT(DISTINCT SEMESTER) >= 2', all: [/\bgroup\s+by\b/, /\bcount\s*\(\s*distinct\s+[^)]*semester\s*\)/, />=\s*2\b/] },
+      { label: 'Выводятся SURNAME и NAME; сортировка по SURNAME', all: [/\bsurname\b/, /\bname\b/, /order\s+by[^;]*surname/] }
+    ]
+  },
+  {
+    id: 'j5', block: 'j', num: 5,
+    prompt: 'Напишите запрос, выполняющий вывод наименований предметов обучения, читаемых двумя или более преподавателями. И отсортируйте по наименованию предмета.',
+    expected: 'SUBJ_NAME',
+    reference:
+`SELECT SUBJECT.SUBJ_NAME
+FROM SUBJECT, SUBJ_LECT
+WHERE SUBJECT.SUBJ_ID = SUBJ_LECT.SUBJ_ID
+GROUP BY SUBJECT.SUBJ_ID, SUBJECT.SUBJ_NAME
+HAVING COUNT(DISTINCT SUBJ_LECT.LECTURER_ID) >= 2
+ORDER BY SUBJECT.SUBJ_NAME`,
+    explain: '<p>Соединяем <code>SUBJECT</code> и <code>SUBJ_LECT</code> по <code>SUBJ_ID</code>, группируем по предмету и оставляем те, у которых <code>COUNT(DISTINCT LECTURER_ID) &gt;= 2</code>.</p><p>Группировка по <code>SUBJ_ID</code> и <code>SUBJ_NAME</code> нужна, чтобы в <code>SELECT</code> можно было вывести название предмета.</p>',
+    checks: [
+      { label: 'Таблицы SUBJECT и SUBJ_LECT; без JOIN', all: [/\bsubject\b/, /\bsubj_lect\b/], none: [/\bjoin\b/] },
+      { label: 'Связь по SUBJ_ID', all: [/\bsubj_id\b/, /=/] },
+      { label: 'GROUP BY и COUNT(DISTINCT LECTURER_ID) >= 2', all: [/\bgroup\s+by\b/, /\bcount\s*\(\s*distinct\s+[^)]*lecturer_id\s*\)/, />=\s*2\b/] },
+      { label: 'Выводится SUBJ_NAME; сортировка по SUBJ_NAME', all: [/\bsubj_name\b/, /order\s+by[^;]*subj_name/] }
+    ]
+  },
+  {
+    id: 'j6', block: 'j', num: 6,
+    prompt: 'Напишите запрос, выполняющий вывод фамилий преподавателей, учебная нагрузка которых (количество учебных часов) превышает нагрузку преподавателя Комовой. И отсортируйте по фамилии преподавателя.',
+    expected: 'SURNAME',
+    reference:
+`SELECT LECTURER.SURNAME
+FROM LECTURER, SUBJ_LECT, SUBJECT
+WHERE LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+  AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+GROUP BY LECTURER.LECTURER_ID, LECTURER.SURNAME
+HAVING SUM(SUBJECT.HOUR) > (
+  SELECT SUM(SUBJECT.HOUR)
+  FROM LECTURER, SUBJ_LECT, SUBJECT
+  WHERE LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+    AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+    AND LECTURER.SURNAME = 'Комова'
+)
+ORDER BY LECTURER.SURNAME`,
+    explain: '<p>Нагрузка преподавателя — это <code>SUM(SUBJECT.HOUR)</code> по всем его предметам. Группируем по преподавателю и в <code>HAVING</code> сравниваем сумму с результатом подзапроса, который считает нагрузку Комовой.</p><p>Нагрузку Комовой можно вынести и в отдельный подзапрос; главное — не сравнивать каждого преподавателя с часами одного предмета.</p>',
+    checks: [
+      { label: 'Таблицы LECTURER, SUBJ_LECT, SUBJECT; без JOIN', all: [/\blecturer\b/, /\bsubj_lect\b/, /\bsubject\b/], none: [/\bjoin\b/] },
+      { label: 'GROUP BY и SUM(HOUR)', all: [/\bgroup\s+by\b/, /\bsum\s*\(\s*(?:\w+\.)?hour\s*\)/] },
+      { label: 'Сравнение с подзапросом для Комовой', all: [/комова/, /select\s+sum\s*\(/], countAtLeast: [{ re: /sum\s*\(\s*(?:\w+\.)?hour\s*\)/g, n: 2 }] },
+      { label: 'Выводится SURNAME; сортировка по SURNAME', all: [/\bsurname\b/, /order\s+by[^;]*surname/] }
+    ]
+  },
+  {
+    id: 'j7', block: 'j', num: 7,
+    prompt: "Подсчитайте суммарную учебную нагрузку (в часах) преподавателей Воронежского государственного университета по дисциплинам, которые читаются в 1-м и 2-м семестрах. В запросе писать: 'Воронежский государственный университет'.",
+    expected: 'SUM(HOUR) — в эталоне 325',
+    reference:
+`SELECT SUM(SUBJECT.HOUR)
+FROM UNIVERSITY, LECTURER, SUBJ_LECT, SUBJECT
+WHERE UNIVERSITY.UNIV_ID = LECTURER.UNIV_ID
+  AND LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+  AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+  AND UNIVERSITY.UNIV_NAME = 'Воронежский государственный университет'
+  AND SUBJECT.SEMESTER IN (1, 2)`,
+    explain: '<p>Проходим цепочку <code>UNIVERSITY → LECTURER → SUBJ_LECT → SUBJECT</code> по ключам. В <code>WHERE</code> оставляем только нужный университет и семестры 1–2, затем суммируем <code>HOUR</code>.</p><p>Условие по названию университета должно быть точной строкой в апострофах; регистр в PostgreSQL зависит от данных (в эталоне — как в условии).</p>',
+    checks: [
+      { label: 'Таблицы UNIVERSITY, LECTURER, SUBJ_LECT, SUBJECT; без JOIN', all: [/\buniversity\b/, /\blecturer\b/, /\bsubj_lect\b/, /\bsubject\b/], none: [/\bjoin\b/] },
+      { label: 'Условия связи по UNIV_ID, LECTURER_ID, SUBJ_ID', all: [/\buniv_id\b/, /\blecturer_id\b/, /\bsubj_id\b/], countAtLeast: [{ re: /=/g, n: 3 }] },
+      { label: "Название университета и семестры 1–2", all: [/'воронежский государственный университет'/], any: [/semester\s+in\s*\(\s*1\s*,\s*2\s*\)/, /semester\s*=\s*1\b[^;]*or[^;]*semester\s*=\s*2\b/, /semester\s*=\s*2\b[^;]*or[^;]*semester\s*=\s*1\b/] },
+      { label: 'Суммируются часы: SUM(HOUR)', all: [/sum\s*\(\s*(?:\w+\.)?hour\s*\)/] }
+    ]
+  },
+  {
+    id: 'j8', block: 'j', num: 8,
+    prompt: 'Напишите запрос, выполняющий вывод списка STUDENT_ID и фамилий студентов, имеющих две или более отличных оценок в семестре и таких семестров как минимум два. Отсортируйте по STUDENT_ID.',
+    expected: 'STUDENT_ID, SURNAME',
+    reference:
+`SELECT STUDENT_ID, SURNAME
+FROM (
+  SELECT STUDENT.STUDENT_ID, STUDENT.SURNAME, SUBJECT.SEMESTER
+  FROM STUDENT, EXAM_MARKS, SUBJECT
+  WHERE STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+    AND EXAM_MARKS.SUBJ_ID = SUBJECT.SUBJ_ID
+    AND EXAM_MARKS.MARK = 5
+  GROUP BY STUDENT.STUDENT_ID, STUDENT.SURNAME, SUBJECT.SEMESTER
+  HAVING COUNT(*) >= 2
+) AS excellent
+GROUP BY STUDENT_ID, SURNAME
+HAVING COUNT(*) >= 2
+ORDER BY STUDENT_ID`,
+    explain: '<p>Нужны два уровня агрегации. Внутри: по студенту и семестру оставляем тех, у кого не менее двух пятёрок (<code>MARK = 5</code>). Снаружи: по студенту оставляем тех, у кого таких семестров не менее двух.</p><p>«Отличная оценка» — это 5. Если в базе используется 5-балльная шкала, условие <code>MARK = 5</code> эквивалентно <code>MARK &gt;= 5</code>.</p>',
+    checks: [
+      { label: 'Таблицы STUDENT, EXAM_MARKS, SUBJECT; без JOIN', all: [/\bstudent\b/, /\bexam_marks\b/, /\bsubject\b/], none: [/\bjoin\b/] },
+      { label: 'Отличные оценки: MARK = 5', any: [/\bmark\s*=\s*5\b/, /\bmark\s*>=\s*5\b/, /\bmark\s*>\s*4\b/] },
+      { label: 'Два уровня группировки и HAVING COUNT >= 2', countAtLeast: [{ re: /group\s+by/g, n: 2 }, { re: /having\s+count\s*\(/g, n: 2 }, { re: />=\s*2\b|>\s*1\b/g, n: 2 }] },
+      { label: 'Выводятся STUDENT_ID и SURNAME; сортировка по STUDENT_ID', all: [/\bstudent_id\b/, /\bsurname\b/, /order\s+by[^;]*student_id/] }
+    ]
+  },
+  {
+    id: 'j9', block: 'j', num: 9,
+    prompt: 'Получить фамилии преподавателей, преподающих физику. Отсортируйте по фамилии преподавателя.',
+    expected: 'SURNAME',
+    reference:
+`SELECT DISTINCT LECTURER.SURNAME
+FROM LECTURER, SUBJ_LECT, SUBJECT
+WHERE LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+  AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+  AND SUBJECT.SUBJ_NAME = 'Физика'
+ORDER BY LECTURER.SURNAME`,
+    explain: '<p>Идём от преподавателя к предмету через <code>SUBJ_LECT</code> и фильтруем по названию предмета <code>\'Физика\'</code>. <code>DISTINCT</code> убирает повтор фамилии, если преподаватель ведёт несколько физических дисциплин.</p>',
+    checks: [
+      { label: 'Таблицы LECTURER, SUBJ_LECT, SUBJECT; без JOIN', all: [/\blecturer\b/, /\bsubj_lect\b/, /\bsubject\b/], none: [/\bjoin\b/] },
+      { label: 'Фильтр по предмету «Физика»', all: [/физика/, /\bsubj_name\b/] },
+      { label: 'Убраны возможные дубли (DISTINCT или GROUP BY)', any: [/\bdistinct\b/, /\bgroup\s+by\b/] },
+      { label: 'Выводится SURNAME; сортировка по SURNAME', all: [/\bsurname\b/, /order\s+by[^;]*surname/] }
+    ]
+  },
+  {
+    id: 'j10', block: 'j', num: 10,
+    prompt: 'Напишите запрос для получения списка университетов вместе с названиями преподаваемых в них предметов. Отсортируйте по наименованию университета.',
+    expected: 'UNIV_NAME, SUBJ_NAME (строки могут повторяться)',
+    reference:
+`SELECT UNIVERSITY.UNIV_NAME, SUBJECT.SUBJ_NAME
+FROM UNIVERSITY, LECTURER, SUBJ_LECT, SUBJECT
+WHERE UNIVERSITY.UNIV_ID = LECTURER.UNIV_ID
+  AND LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+  AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+ORDER BY UNIVERSITY.UNIV_NAME`,
+    explain: '<p>Цепочка <code>UNIVERSITY → LECTURER → SUBJ_LECT → SUBJECT</code>. В эталонном выводе один и тот же университет и предмет встречаются несколько раз — по числу преподавателей, поэтому <code>DISTINCT</code> здесь не нужен.</p>',
+    checks: [
+      { label: 'Таблицы UNIVERSITY, LECTURER, SUBJ_LECT, SUBJECT; без JOIN', all: [/\buniversity\b/, /\blecturer\b/, /\bsubj_lect\b/, /\bsubject\b/], none: [/\bjoin\b/] },
+      { label: 'Условия связи по UNIV_ID, LECTURER_ID, SUBJ_ID', all: [/\buniv_id\b/, /\blecturer_id\b/, /\bsubj_id\b/], countAtLeast: [{ re: /=/g, n: 3 }] },
+      { label: 'Выводятся UNIV_NAME и SUBJ_NAME; сортировка по UNIV_NAME', all: [/\buniv_name\b/, /\bsubj_name\b/, /order\s+by[^;]*univ_name/] },
+      { label: 'Без DISTINCT: в эталоне строки повторяются', none: [/\bdistinct\b/] }
+    ]
+  },
+  {
+    id: 'j11', block: 'j', num: 11,
+    prompt: 'Напишите запрос для получения списка университетов с указанием суммарного количества часов, отводимых на изучение каждого предмета. И отсортируйте по наименованию университетов и наименованию предметов.',
+    expected: 'UNIV_NAME, SUBJ_NAME, SUM(HOUR)',
+    reference:
+`SELECT UNIVERSITY.UNIV_NAME, SUBJECT.SUBJ_NAME, SUM(SUBJECT.HOUR)
+FROM UNIVERSITY, LECTURER, SUBJ_LECT, SUBJECT
+WHERE UNIVERSITY.UNIV_ID = LECTURER.UNIV_ID
+  AND LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+  AND SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+GROUP BY UNIVERSITY.UNIV_ID, UNIVERSITY.UNIV_NAME, SUBJECT.SUBJ_ID, SUBJECT.SUBJ_NAME
+ORDER BY UNIVERSITY.UNIV_NAME, SUBJECT.SUBJ_NAME`,
+    explain: '<p>После соединения четырёх таблиц группируем по университету и предмету и суммируем <code>HOUR</code>. В <code>GROUP BY</code> включаем <code>UNIV_NAME</code> и <code>SUBJ_NAME</code>, потому что они есть в <code>SELECT</code>.</p>',
+    checks: [
+      { label: 'Таблицы UNIVERSITY, LECTURER, SUBJ_LECT, SUBJECT; без JOIN', all: [/\buniversity\b/, /\blecturer\b/, /\bsubj_lect\b/, /\bsubject\b/], none: [/\bjoin\b/] },
+      { label: 'GROUP BY и SUM(HOUR)', all: [/\bgroup\s+by\b/, /sum\s*\(\s*(?:\w+\.)?hour\s*\)/] },
+      { label: 'Выводятся UNIV_NAME и SUBJ_NAME', all: [/\buniv_name\b/, /\bsubj_name\b/] },
+      { label: 'Сортировка по UNIV_NAME и SUBJ_NAME', all: [/order\s+by/], any: [/order\s+by[^;]*univ_name[^;]*subj_name/, /order\s+by[^;]*subj_name[^;]*univ_name/] }
+    ]
+  },
+  {
+    id: 'j12', block: 'j', num: 12,
+    prompt: 'Выведите название университета и максимальную стипендию, получаемую студентами в этом университете. Отсортируйте по максимальной стипендии в университете.',
+    expected: 'UNIV_NAME, MAX(STIPEND)',
+    reference:
+`SELECT UNIVERSITY.UNIV_NAME, MAX(STUDENT.STIPEND)
+FROM UNIVERSITY, STUDENT
+WHERE UNIVERSITY.UNIV_ID = STUDENT.UNIV_ID
+GROUP BY UNIVERSITY.UNIV_ID, UNIVERSITY.UNIV_NAME
+ORDER BY MAX(STUDENT.STIPEND)`,
+    explain: '<p>Соединяем университеты со студентами по <code>UNIV_ID</code>, группируем по университету и берём <code>MAX(STIPEND)</code>. Сортировка по агрегатной функции — по возрастанию максимальной стипендии, как в эталонном выводе.</p>',
+    checks: [
+      { label: 'Таблицы UNIVERSITY и STUDENT; без JOIN', all: [/\buniversity\b/, /\bstudent\b/], none: [/\bjoin\b/] },
+      { label: 'Связь по UNIV_ID и группировка', all: [/\buniv_id\b/, /\bgroup\s+by\b/] },
+      { label: 'Максимальная стипендия: MAX(STIPEND)', all: [/max\s*\(\s*(?:\w+\.)?stipend\s*\)/] },
+      { label: 'Выводится UNIV_NAME и есть сортировка', all: [/\buniv_name\b/, /\border\s+by\b/] }
+    ]
+  },
+  {
+    id: 'j13', block: 'j', num: 13,
+    prompt: 'Напишите запрос для получения списка университетов вместе с фамилиями самых молодых студентов, обучаемых в них. Отсортируйте по наименованию университета.',
+    expected: 'UNIV_NAME, SURNAME, NAME, BIRTHDAY',
+    reference:
+`SELECT UNIVERSITY.UNIV_NAME, STUDENT.SURNAME, STUDENT.NAME, STUDENT.BIRTHDAY
+FROM UNIVERSITY, STUDENT
+WHERE UNIVERSITY.UNIV_ID = STUDENT.UNIV_ID
+  AND STUDENT.BIRTHDAY = (
+    SELECT MAX(STUDENT_2.BIRTHDAY)
+    FROM STUDENT AS STUDENT_2
+    WHERE STUDENT_2.UNIV_ID = UNIVERSITY.UNIV_ID
+  )
+ORDER BY UNIVERSITY.UNIV_NAME, STUDENT.SURNAME`,
+    explain: '<p>Самый молодой — значит, с <strong>максимальной</strong> датой рождения. Коррелированный подзапрос находит максимум <code>BIRTHDAY</code> для университета из внешнего запроса; если ровесников несколько, попадут все.</p><p>Можно использовать и <code>&gt;= ALL (SELECT BIRTHDAY ...)</code>.</p>',
+    checks: [
+      { label: 'Таблицы UNIVERSITY и STUDENT; без JOIN', all: [/\buniversity\b/, /\bstudent\b/], none: [/\bjoin\b/] },
+      { label: 'Связь по UNIV_ID', all: [/\buniv_id\b/] },
+      { label: 'Максимальная дата рождения: MAX(BIRTHDAY) или >= ALL', all: [/\bbirthday\b/], any: [/max\s*\(\s*(?:\w+\.)?birthday\s*\)/, />=\s*all\s*\(/] },
+      { label: 'Выводятся UNIV_NAME, SURNAME, NAME, BIRTHDAY; сортировка по UNIV_NAME', all: [/\buniv_name\b/, /\bsurname\b/, /\bname\b/, /\bbirthday\b/, /order\s+by[^;]*univ_name/] }
+    ]
+  },
+  {
+    id: 'j14', block: 'j', num: 14,
+    prompt: 'Напишите запрос для получения списка преподавателей, преподающих только один предмет. И отсортируйте по фамилии преподавателя.',
+    expected: 'SURNAME, NAME',
+    reference:
+`SELECT LECTURER.SURNAME, LECTURER.NAME
+FROM LECTURER, SUBJ_LECT
+WHERE LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+GROUP BY LECTURER.LECTURER_ID, LECTURER.SURNAME, LECTURER.NAME
+HAVING COUNT(DISTINCT SUBJ_LECT.SUBJ_ID) = 1
+ORDER BY LECTURER.SURNAME`,
+    explain: '<p>Группируем по преподавателю и считаем количество различных предметов. <code>HAVING COUNT(DISTINCT SUBJ_ID) = 1</code> оставляет только тех, кто ведёт ровно один предмет.</p><p><code>DISTINCT</code> защищает от ситуации, когда одна и та же связь преподаватель–предмет продублирована.</p>',
+    checks: [
+      { label: 'Таблицы LECTURER и SUBJ_LECT; без JOIN', all: [/\blecturer\b/, /\bsubj_lect\b/], none: [/\bjoin\b/] },
+      { label: 'Связь по LECTURER_ID', all: [/\blecturer_id\b/, /=/] },
+      { label: 'GROUP BY и HAVING COUNT(DISTINCT SUBJ_ID) = 1', all: [/\bgroup\s+by\b/, /having\s+count\s*\(\s*distinct\s+(?:\w+\.)?subj_id\s*\)\s*=\s*1\b/] },
+      { label: 'Выводятся SURNAME и NAME; сортировка по SURNAME', all: [/\bsurname\b/, /\bname\b/, /order\s+by[^;]*surname/] }
+    ]
+  }
+];
+
+/* ==========================================================================
+   data_n.js — блок 13. Соединение таблиц с JOIN (16 задач)
+   ========================================================================== */
+window.SQL_Q_N = [
+  {
+    id: 'n1', block: 'n', num: 1,
+    prompt: 'Напишите запрос на выдачу списка фамилий и имён всех студентов. Для тех из них, кто сдавал экзамены, указать название соответствующей дисциплины и оценку (использовать оператор JOIN). Упорядочить записи по полученным оценкам.',
+    expected: 'SURNAME, NAME, SUBJ_NAME, MARK',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, SUBJECT.SUBJ_NAME, EXAM_MARKS.MARK
+FROM STUDENT
+LEFT JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+LEFT JOIN SUBJECT ON EXAM_MARKS.SUBJ_ID = SUBJECT.SUBJ_ID
+ORDER BY EXAM_MARKS.MARK NULLS FIRST`,
+    explain: '<p>Нужны <strong>все</strong> студенты, даже без экзаменов → <code>LEFT JOIN</code> от <code>STUDENT</code> к <code>EXAM_MARKS</code> и далее к <code>SUBJECT</code>. При обычном <code>INNER JOIN</code> студенты без оценок исчезнут.</p><p>В PostgreSQL <code>NULL</code> при сортировке по умолчанию идут последними; в эталоне строки без оценки стоят первыми, поэтому добавлено <code>NULLS FIRST</code>.</p>',
+    checks: [
+      { label: 'Два LEFT JOIN: студенты без экзаменов сохраняются', all: [/\bstudent\b/, /\bexam_marks\b/, /\bsubject\b/], countAtLeast: [{ re: /left\s+(?:outer\s+)?join/g, n: 2 }] },
+      { label: 'Связи по STUDENT_ID и SUBJ_ID', all: [/\bstudent_id\b/, /\bsubj_id\b/] },
+      { label: 'Выводятся SURNAME, NAME, SUBJ_NAME, MARK', all: [/\bsurname\b/, /\bname\b/, /\bsubj_name\b/, /\bmark\b/] },
+      { label: 'Сортировка по MARK', all: [/order\s+by[^;]*mark/] }
+    ]
+  },
+  {
+    id: 'n2', block: 'n', num: 2,
+    prompt: 'Напишите запрос на выдачу списка фамилий и имён всех студентов с указанием ID экзамена и оценки (использовать оператор JOIN). Упорядочить записи по полученным оценкам.',
+    expected: 'SURNAME, NAME, EXAM_ID, MARK',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, EXAM_MARKS.EXAM_ID, EXAM_MARKS.MARK
+FROM STUDENT
+LEFT JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+ORDER BY EXAM_MARKS.MARK NULLS FIRST`,
+    explain: '<p>Снова нужны все студенты, поэтому <code>LEFT JOIN</code>. <code>EXAM_ID</code> и <code>MARK</code> берутся из <code>EXAM_MARKS</code>; у студентов без экзаменов они будут <code>NULL</code>.</p>',
+    checks: [
+      { label: 'LEFT JOIN STUDENT и EXAM_MARKS', all: [/\bstudent\b/, /\bexam_marks\b/, /left\s+(?:outer\s+)?join/] },
+      { label: 'Связь по STUDENT_ID', all: [/\bstudent_id\b/, /=/] },
+      { label: 'Выводятся SURNAME, NAME, EXAM_ID, MARK', all: [/\bsurname\b/, /\bname\b/, /\bexam_id\b/, /\bmark\b/] },
+      { label: 'Сортировка по MARK', all: [/order\s+by[^;]*mark/] }
+    ]
+  },
+  {
+    id: 'n3', block: 'n', num: 3,
+    prompt: 'Напишите запрос на выдачу списка фамилий и имён студентов, которые получили удовлетворительные оценки (больше 2-х баллов). Использовать оператор JOIN. Упорядочить записи по фамилии и имени студента, по наименованию дисциплин и полученным оценкам.',
+    expected: 'SURNAME, NAME, SUBJ_NAME, MARK',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, SUBJECT.SUBJ_NAME, EXAM_MARKS.MARK
+FROM STUDENT
+JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+JOIN SUBJECT ON SUBJECT.SUBJ_ID = EXAM_MARKS.SUBJ_ID
+WHERE EXAM_MARKS.MARK > 2
+ORDER BY STUDENT.SURNAME, STUDENT.NAME, SUBJECT.SUBJ_NAME, EXAM_MARKS.MARK`,
+    explain: '<p><code>INNER JOIN</code> соединяет три таблицы; <code>WHERE EXAM_MARKS.MARK &gt; 2</code> оставляет только оценки 3, 4 и 5. Сортировка идёт по фамилии, имени, предмету и оценке.</p>',
+    checks: [
+      { label: 'JOIN и таблицы STUDENT, EXAM_MARKS, SUBJECT', all: [/\bjoin\b/, /\bstudent\b/, /\bexam_marks\b/, /\bsubject\b/] },
+      { label: 'Оценка больше 2', any: [/\bmark\s*>\s*2\b/, /\bmark\s*>=\s*3\b/] },
+      { label: 'Выводятся SURNAME, NAME, SUBJ_NAME, MARK', all: [/\bsurname\b/, /\bname\b/, /\bsubj_name\b/, /\bmark\b/] },
+      { label: 'Сортировка по фамилии, имени, предмету и оценке', all: [/order\s+by[^;]*\bsurname\b/, /order\s+by[^;]*\bname\b/, /order\s+by[^;]*\bsubj_name\b/, /order\s+by[^;]*\bmark\b/] }
+    ]
+  },
+  {
+    id: 'n4', block: 'n', num: 4,
+    prompt: 'Используя оператор JOIN, напишите запрос на выдачу списка с фамилиями и именами студентов, сдавших экзамен (MARK > 2): SURNAME, NAME, EXAM_ID, MARK. Упорядочить список по фамилиям, именам студентов, EXAM_ID и их оценкам.',
+    expected: 'SURNAME, NAME, EXAM_ID, MARK',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, EXAM_MARKS.EXAM_ID, EXAM_MARKS.MARK
+FROM STUDENT
+JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+WHERE EXAM_MARKS.MARK > 2
+ORDER BY STUDENT.SURNAME, STUDENT.NAME, EXAM_MARKS.EXAM_ID, EXAM_MARKS.MARK`,
+    explain: '<p>Достаточно двух таблиц: <code>STUDENT</code> и <code>EXAM_MARKS</code>. Фильтр по оценке ставится в <code>WHERE</code>; для соединённых таблиц <code>WHERE</code> после <code>JOIN</code> работает как обычный фильтр.</p>',
+    checks: [
+      { label: 'JOIN STUDENT и EXAM_MARKS', all: [/\bjoin\b/, /\bstudent\b/, /\bexam_marks\b/] },
+      { label: 'Оценка больше 2', any: [/\bmark\s*>\s*2\b/, /\bmark\s*>=\s*3\b/] },
+      { label: 'Выводятся SURNAME, NAME, EXAM_ID, MARK', all: [/\bsurname\b/, /\bname\b/, /\bexam_id\b/, /\bmark\b/] },
+      { label: 'Сортировка по фамилии, имени, EXAM_ID, оценке', all: [/order\s+by[^;]*\bsurname\b/, /order\s+by[^;]*\bname\b/, /order\s+by[^;]*\bexam_id\b/, /order\s+by[^;]*\bmark\b/] }
+    ]
+  },
+  {
+    id: 'n5', block: 'n', num: 5,
+    prompt: 'Для студента по фамилии "Поротиков" вывести его фамилию и результаты сдачи им экзаменов (ID экзамена, название дисциплины и оценку), включая как экзамены с оценками, так и экзамены, по которым оценки им не получены. Упорядочить список по величине оценок.',
+    expected: 'SURNAME, EXAM_ID, SUBJ_NAME, MARK',
+    reference:
+`SELECT STUDENT.SURNAME, EXAM_MARKS.EXAM_ID, SUBJECT.SUBJ_NAME, EXAM_MARKS.MARK
+FROM STUDENT
+LEFT JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+LEFT JOIN SUBJECT ON EXAM_MARKS.SUBJ_ID = SUBJECT.SUBJ_ID
+WHERE STUDENT.SURNAME = 'Поротиков'
+ORDER BY EXAM_MARKS.MARK NULLS FIRST`,
+    explain: '<p>«Включая экзамены, по которым оценки не получены» — это <code>LEFT JOIN</code> и от студента к экзаменам, и от экзаменов к предметам. Фильтр по фамилии (`Поротиков`) ставится в <code>WHERE</code> внешнего запроса.</p><p>Сортировка по оценке: строки с <code>NULL</code> в начале — снова <code>NULLS FIRST</code>.</p>',
+    checks: [
+      { label: 'Два LEFT JOIN и таблицы STUDENT, EXAM_MARKS, SUBJECT', all: [/\bstudent\b/, /\bexam_marks\b/, /\bsubject\b/], countAtLeast: [{ re: /left\s+(?:outer\s+)?join/g, n: 2 }] },
+      { label: 'Фильтр по фамилии Поротиков', all: [/поротиков/] },
+      { label: 'Связи по STUDENT_ID и SUBJ_ID', all: [/\bstudent_id\b/, /\bsubj_id\b/] },
+      { label: 'Выводятся SURNAME, EXAM_ID, SUBJ_NAME, MARK; сортировка по MARK', all: [/\bsurname\b/, /\bexam_id\b/, /\bsubj_name\b/, /\bmark\b/, /order\s+by[^;]*mark/] }
+    ]
+  },
+  {
+    id: 'n6', block: 'n', num: 6,
+    prompt: 'Напишите запрос для получения списка предметов вместе с фамилиями студентов, получивших по данному предмету максимальную оценку. Отсортируйтесь по наименованию предмета, фамилии и имени студента, оценке.',
+    expected: 'SUBJ_NAME, SURNAME, NAME, MARK',
+    reference:
+`SELECT SUBJECT.SUBJ_NAME, STUDENT.SURNAME, STUDENT.NAME, EXAM_MARKS.MARK
+FROM SUBJECT
+JOIN EXAM_MARKS ON SUBJECT.SUBJ_ID = EXAM_MARKS.SUBJ_ID
+JOIN STUDENT ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+WHERE EXAM_MARKS.MARK = (
+  SELECT MAX(EXAM_MARKS_2.MARK)
+  FROM EXAM_MARKS AS EXAM_MARKS_2
+  WHERE EXAM_MARKS_2.SUBJ_ID = SUBJECT.SUBJ_ID
+)
+ORDER BY SUBJECT.SUBJ_NAME, STUDENT.SURNAME, STUDENT.NAME, EXAM_MARKS.MARK`,
+    explain: '<p>Максимум оценки считается <strong>отдельно по каждому предмету</strong>. Коррелированный подзапрос возвращает <code>MAX(MARK)</code> для предмета из внешнего запроса, а внешний <code>WHERE</code> оставляет всех студентов с этой оценкой.</p>',
+    checks: [
+      { label: 'JOIN и таблицы SUBJECT, EXAM_MARKS, STUDENT', all: [/\bjoin\b/, /\bsubject\b/, /\bexam_marks\b/, /\bstudent\b/] },
+      { label: 'Максимум оценки по предмету (MAX(MARK) + связь по SUBJ_ID)', all: [/select\s+max\s*\(\s*(?:\w+\.)?mark\s*\)/, /\bsubj_id\b/] },
+      { label: 'Выводятся SUBJ_NAME, SURNAME, NAME, MARK', all: [/\bsubj_name\b/, /\bsurname\b/, /\bname\b/, /\bmark\b/] },
+      { label: 'Сортировка по предмету, фамилии, имени, оценке', all: [/order\s+by[^;]*\bsubj_name\b/, /order\s+by[^;]*\bsurname\b/, /order\s+by[^;]*\bname\b/, /order\s+by[^;]*\bmark\b/] }
+    ]
+  },
+  {
+    id: 'n7', block: 'n', num: 7,
+    prompt: 'Напишите запрос для получения списка предметов вместе с фамилиями студентов, сдававших экзамен по данному предмету последними. Отсортируйте по наименованию предмета, фамилии, имени и дате экзамена.',
+    expected: 'SUBJ_NAME, SURNAME, NAME, EXAM_DATE',
+    reference:
+`SELECT SUBJECT.SUBJ_NAME, STUDENT.SURNAME, STUDENT.NAME, EXAM_MARKS.EXAM_DATE
+FROM SUBJECT
+JOIN EXAM_MARKS ON SUBJECT.SUBJ_ID = EXAM_MARKS.SUBJ_ID
+JOIN STUDENT ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+WHERE EXAM_MARKS.EXAM_DATE = (
+  SELECT MAX(EXAM_MARKS_2.EXAM_DATE)
+  FROM EXAM_MARKS AS EXAM_MARKS_2
+  WHERE EXAM_MARKS_2.SUBJ_ID = SUBJECT.SUBJ_ID
+)
+ORDER BY SUBJECT.SUBJ_NAME, STUDENT.SURNAME, STUDENT.NAME, EXAM_MARKS.EXAM_DATE`,
+    explain: '<p>«Последними» = с максимальной датой экзамена по этому предмету. Коррелированный подзапрос с <code>MAX(EXAM_DATE)</code> находит последнюю дату для каждого предмета; если в эту дату экзамен сдавали несколько студентов, попадут все.</p>',
+    checks: [
+      { label: 'JOIN и таблицы SUBJECT, EXAM_MARKS, STUDENT', all: [/\bjoin\b/, /\bsubject\b/, /\bexam_marks\b/, /\bstudent\b/] },
+      { label: 'Последняя дата: MAX(EXAM_DATE) по предмету', all: [/select\s+max\s*\(\s*(?:\w+\.)?exam_date\s*\)/, /\bsubj_id\b/] },
+      { label: 'Выводятся SUBJ_NAME, SURNAME, NAME, EXAM_DATE', all: [/\bsubj_name\b/, /\bsurname\b/, /\bname\b/, /\bexam_date\b/] },
+      { label: 'Сортировка по предмету, фамилии, имени, дате', all: [/order\s+by[^;]*\bsubj_name\b/, /order\s+by[^;]*\bsurname\b/, /order\s+by[^;]*\bname\b/, /order\s+by[^;]*\bexam_date\b/] }
+    ]
+  },
+  {
+    id: 'n8', block: 'n', num: 8,
+    prompt: 'Для студента по фамилии "Поротиков" вывести его фамилию и результаты сдачи им экзаменов (ID экзамена и оценку). Упорядочить список по величине оценок и EXAM_ID.',
+    expected: 'SURNAME, EXAM_ID, MARK',
+    reference:
+`SELECT STUDENT.SURNAME, EXAM_MARKS.EXAM_ID, EXAM_MARKS.MARK
+FROM STUDENT
+LEFT JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+WHERE STUDENT.SURNAME = 'Поротиков'
+ORDER BY EXAM_MARKS.MARK NULLS FIRST, EXAM_MARKS.EXAM_ID`,
+    explain: '<p>Вариант задачи 5 без названия предмета. Все экзамены Поротикова, включая те, по которым оценки ещё не получены, — <code>LEFT JOIN</code>. Сортировка по оценке (NULL в начале), затем по <code>EXAM_ID</code>.</p>',
+    checks: [
+      { label: 'LEFT JOIN STUDENT и EXAM_MARKS', all: [/\bstudent\b/, /\bexam_marks\b/, /left\s+(?:outer\s+)?join/] },
+      { label: 'Фильтр по фамилии Поротиков', all: [/поротиков/] },
+      { label: 'Выводятся SURNAME, EXAM_ID, MARK', all: [/\bsurname\b/, /\bexam_id\b/, /\bmark\b/] },
+      { label: 'Сортировка по MARK и EXAM_ID', all: [/order\s+by[^;]*mark/, /order\s+by[^;]*exam_id/] }
+    ]
+  },
+  {
+    id: 'n9', block: 'n', num: 9,
+    prompt: 'Напишите запрос для получения списка предметов вместе с фамилиями студентов, первыми сдавших (MARK > 2) экзамен по данному предмету. Отсортируйтесь по наименованию предмета, фамилии, имени и дате.',
+    expected: 'SUBJ_NAME, SURNAME, NAME, EXAM_DATE, MARK',
+    reference:
+`SELECT SUBJECT.SUBJ_NAME, STUDENT.SURNAME, STUDENT.NAME, EXAM_MARKS.EXAM_DATE, EXAM_MARKS.MARK
+FROM SUBJECT
+JOIN EXAM_MARKS ON SUBJECT.SUBJ_ID = EXAM_MARKS.SUBJ_ID
+JOIN STUDENT ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+WHERE EXAM_MARKS.MARK > 2
+  AND EXAM_MARKS.EXAM_DATE = (
+    SELECT MIN(EXAM_MARKS_2.EXAM_DATE)
+    FROM EXAM_MARKS AS EXAM_MARKS_2
+    WHERE EXAM_MARKS_2.SUBJ_ID = SUBJECT.SUBJ_ID
+      AND EXAM_MARKS_2.MARK > 2
+  )
+ORDER BY SUBJECT.SUBJ_NAME, STUDENT.SURNAME, STUDENT.NAME, EXAM_MARKS.EXAM_DATE`,
+    explain: '<p>«Первыми сдавших с положительной оценкой» = минимальная дата среди экзаменов с <code>MARK &gt; 2</code> по данному предмету. Условие <code>MARK &gt; 2</code> должно быть и во внешнем запросе, и в подзапросе: иначе двойка на самую раннюю дату «заблокирует» положительные результаты.</p>',
+    checks: [
+      { label: 'JOIN и таблицы SUBJECT, EXAM_MARKS, STUDENT', all: [/\bjoin\b/, /\bsubject\b/, /\bexam_marks\b/, /\bstudent\b/] },
+      { label: 'MARK > 2 и во внешнем запросе, и в подзапросе', countAtLeast: [{ re: /\bmark\s*(?:>\s*2|>=\s*3)\b/g, n: 2 }] },
+      { label: 'Первая дата: MIN(EXAM_DATE) по предмету', all: [/select\s+min\s*\(\s*(?:\w+\.)?exam_date\s*\)/, /\bsubj_id\b/] },
+      { label: 'Выводятся SUBJ_NAME, SURNAME, NAME, EXAM_DATE, MARK', all: [/\bsubj_name\b/, /\bsurname\b/, /\bname\b/, /\bexam_date\b/, /\bmark\b/] },
+      { label: 'Сортировка по предмету, фамилии, имени, дате', all: [/order\s+by[^;]*\bsubj_name\b/, /order\s+by[^;]*\bsurname\b/, /order\s+by[^;]*\bname\b/, /order\s+by[^;]*\bexam_date\b/] }
+    ]
+  },
+  {
+    id: 'n10', block: 'n', num: 10,
+    prompt: 'Напишите запрос на выдачу списка студентов (фамилия, имя) в алфавитном порядке фамилий вместе с наименованием университета, где каждый из них учится (используем JOIN). Отсортируйте по наименованию университета и фамилии.',
+    expected: 'SURNAME, NAME, UNIV_NAME',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, UNIVERSITY.UNIV_NAME
+FROM STUDENT
+JOIN UNIVERSITY ON STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID
+ORDER BY UNIVERSITY.UNIV_NAME, STUDENT.SURNAME`,
+    explain: '<p>Классическое соединение по внешнему ключу <code>STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID</code>. Сортировка: сначала по университету, затем по фамилии.</p>',
+    checks: [
+      { label: 'JOIN STUDENT и UNIVERSITY', all: [/\bjoin\b/, /\bstudent\b/, /\buniversity\b/] },
+      { label: 'Связь по UNIV_ID', all: [/\buniv_id\b/, /=/] },
+      { label: 'Выводятся SURNAME, NAME, UNIV_NAME', all: [/\bsurname\b/, /\bname\b/, /\buniv_name\b/] },
+      { label: 'Сортировка по UNIV_NAME и SURNAME', all: [/order\s+by[^;]*\buniv_name\b/, /order\s+by[^;]*\bsurname\b/] }
+    ]
+  },
+  {
+    id: 'n11', block: 'n', num: 11,
+    prompt: 'Напишите запрос на выдачу списка студентов (фамилия, имя, город студента) в алфавитном порядке фамилий вместе с наименованием и значением города университета, где каждый из них учится, где город студента НЕ совпадает с городом университета (используем JOIN).',
+    expected: 'SURNAME, NAME, CITY (студента), UNIV_NAME, CITY (университета)',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, STUDENT.CITY, UNIVERSITY.UNIV_NAME, UNIVERSITY.CITY
+FROM STUDENT
+JOIN UNIVERSITY ON STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID
+WHERE STUDENT.CITY <> UNIVERSITY.CITY
+ORDER BY STUDENT.SURNAME, STUDENT.NAME`,
+    explain: '<p>После соединения по <code>UNIV_ID</code> добавляем условие <code>STUDENT.CITY &lt;&gt; UNIVERSITY.CITY</code>. В <code>SELECT</code> два столбца <code>CITY</code>, поэтому оба обязательно указываем с именем таблицы или алиасом.</p><p>Условие неравенства можно записать и как <code>!=</code>.</p>',
+    checks: [
+      { label: 'JOIN STUDENT и UNIVERSITY', all: [/\bjoin\b/, /\bstudent\b/, /\buniversity\b/] },
+      { label: 'Сравнение городов студента и университета (<> или !=)', all: [/\.city\s*(?:<>|!=)\s*[^;]*\.city/] },
+      { label: 'В SELECT два города (студента и университета)', countAtLeast: [{ re: /\.city\b/g, n: 2 }] },
+      { label: 'Выводятся SURNAME, NAME, CITY, UNIV_NAME; сортировка по SURNAME', all: [/\bsurname\b/, /\bname\b/, /\buniv_name\b/, /order\s+by[^;]*surname/] }
+    ]
+  },
+  {
+    id: 'n12', block: 'n', num: 12,
+    prompt: 'Напишите запрос для получения списка всех студентов (фамилия, имя) вместе с названиями университетов, в которых они учатся (используем JOIN). Отсортируйте по наименованию университета и фамилии.',
+    expected: 'SURNAME, NAME, UNIV_NAME',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, UNIVERSITY.UNIV_NAME
+FROM STUDENT
+JOIN UNIVERSITY ON STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID
+ORDER BY UNIVERSITY.UNIV_NAME, STUDENT.SURNAME`,
+    explain: '<p>По смыслу совпадает с задачей 10: <code>INNER JOIN</code> студентов с университетами по <code>UNIV_ID</code> и сортировка по университету и фамилии. В реальной базе у каждого студента есть университет, поэтому <code>INNER JOIN</code> возвращает всех студентов.</p>',
+    checks: [
+      { label: 'JOIN STUDENT и UNIVERSITY', all: [/\bjoin\b/, /\bstudent\b/, /\buniversity\b/] },
+      { label: 'Связь по UNIV_ID', all: [/\buniv_id\b/, /=/] },
+      { label: 'Выводятся SURNAME, NAME, UNIV_NAME', all: [/\bsurname\b/, /\bname\b/, /\buniv_name\b/] },
+      { label: 'Сортировка по UNIV_NAME и SURNAME', all: [/order\s+by[^;]*\buniv_name\b/, /order\s+by[^;]*\bsurname\b/] }
+    ]
+  },
+  {
+    id: 'n13', block: 'n', num: 13,
+    prompt: 'Напишите запрос для получения списка ID университетов с их наименованиями вместе с фамилиями и именами преподавателей, которые в них работают. Упорядочить записи по фамилиям преподавателей (используем JOIN).',
+    expected: 'UNIV_ID, UNIV_NAME, SURNAME, NAME',
+    reference:
+`SELECT UNIVERSITY.UNIV_ID, UNIVERSITY.UNIV_NAME, LECTURER.SURNAME, LECTURER.NAME
+FROM UNIVERSITY
+JOIN LECTURER ON UNIVERSITY.UNIV_ID = LECTURER.UNIV_ID
+ORDER BY LECTURER.SURNAME, LECTURER.NAME`,
+    explain: '<p>Соединяем <code>UNIVERSITY</code> и <code>LECTURER</code> по <code>UNIV_ID</code>. В выводе — ID и название университета, затем фамилия и имя преподавателя.</p>',
+    checks: [
+      { label: 'JOIN UNIVERSITY и LECTURER', all: [/\bjoin\b/, /\buniversity\b/, /\blecturer\b/] },
+      { label: 'Связь по UNIV_ID', all: [/\buniv_id\b/, /=/] },
+      { label: 'Выводятся UNIV_ID, UNIV_NAME, SURNAME, NAME', all: [/\buniv_id\b/, /\buniv_name\b/, /\bsurname\b/, /\bname\b/] },
+      { label: 'Сортировка по SURNAME', all: [/order\s+by[^;]*surname/] }
+    ]
+  },
+  {
+    id: 'n14', block: 'n', num: 14,
+    prompt: 'Напишите запрос для получения списка наименований университетов вместе с фамилиями и именами их преподавателей. Упорядочить записи по наименованиям университетов, фамилиям преподавателей (используем JOIN).',
+    expected: 'UNIV_NAME, SURNAME, NAME',
+    reference:
+`SELECT UNIVERSITY.UNIV_NAME, LECTURER.SURNAME, LECTURER.NAME
+FROM UNIVERSITY
+JOIN LECTURER ON UNIVERSITY.UNIV_ID = LECTURER.UNIV_ID
+ORDER BY UNIVERSITY.UNIV_NAME, LECTURER.SURNAME, LECTURER.NAME`,
+    explain: '<p>То же соединение <code>UNIVERSITY ⟷ LECTURER</code> по <code>UNIV_ID</code>, но без <code>UNIV_ID</code> в выводе и с сортировкой по названию университета, затем по фамилии и имени преподавателя.</p>',
+    checks: [
+      { label: 'JOIN UNIVERSITY и LECTURER', all: [/\bjoin\b/, /\buniversity\b/, /\blecturer\b/] },
+      { label: 'Связь по UNIV_ID', all: [/\buniv_id\b/, /=/] },
+      { label: 'Выводятся UNIV_NAME, SURNAME, NAME', all: [/\buniv_name\b/, /\bsurname\b/, /\bname\b/] },
+      { label: 'Сортировка по UNIV_NAME и SURNAME', all: [/order\s+by[^;]*\buniv_name\b/, /order\s+by[^;]*\bsurname\b/] }
+    ]
+  },
+  {
+    id: 'n15', block: 'n', num: 15,
+    prompt: 'Напишите запрос, выполняющий вывод имён и фамилий студентов, имеющих только положительные (тройки, четвёрки и пятёрки) оценки. Отсортируйте по фамилии и имени. Уберите дубликаты строк.',
+    expected: 'SURNAME, NAME',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME
+FROM STUDENT
+JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+GROUP BY STUDENT.STUDENT_ID, STUDENT.SURNAME, STUDENT.NAME
+HAVING MIN(EXAM_MARKS.MARK) > 2
+ORDER BY STUDENT.SURNAME, STUDENT.NAME`,
+    explain: '<p><code>JOIN</code> с <code>EXAM_MARKS</code> исключает студентов без экзаменов. Группируем по студенту (это одновременно убирает дубликаты строк) и проверяем <code>HAVING MIN(MARK) &gt; 2</code>: минимальная оценка положительна — значит, все оценки 3, 4 или 5.</p><p>Альтернатива: <code>SELECT DISTINCT</code> + <code>NOT EXISTS</code> с <code>MARK &lt; 3</code>.</p>',
+    checks: [
+      { label: 'JOIN STUDENT и EXAM_MARKS', all: [/\bjoin\b/, /\bstudent\b/, /\bexam_marks\b/] },
+      { label: 'Только положительные оценки (MIN(MARK) > 2 или NOT EXISTS с MARK < 3)', any: [/having\s+min\s*\([^)]*mark[^)]*\)\s*>\s*2/, /not\s+exists\s*\([^;]*mark\s*<\s*3/] },
+      { label: 'Дубликаты убраны (GROUP BY или DISTINCT)', any: [/\bgroup\s+by\b/, /\bdistinct\b/] },
+      { label: 'Выводятся SURNAME, NAME; сортировка по SURNAME и NAME', all: [/\bsurname\b/, /\bname\b/, /order\s+by[^;]*\bsurname\b/, /order\s+by[^;]*\bname\b/] }
+    ]
+  },
+  {
+    id: 'n16', block: 'n', num: 16,
+    prompt: 'Напишите запрос для получения списка преподавателей с указанием нагрузки (суммарного количества часов) в каждом семестре. Отсортируйте по фамилии, имени преподавателя и семестру.',
+    expected: 'SURNAME, NAME, SEMESTER, SUM(HOUR)',
+    reference:
+`SELECT LECTURER.SURNAME, LECTURER.NAME, SUBJECT.SEMESTER, SUM(SUBJECT.HOUR)
+FROM LECTURER
+JOIN SUBJ_LECT ON LECTURER.LECTURER_ID = SUBJ_LECT.LECTURER_ID
+JOIN SUBJECT ON SUBJ_LECT.SUBJ_ID = SUBJECT.SUBJ_ID
+GROUP BY LECTURER.LECTURER_ID, LECTURER.SURNAME, LECTURER.NAME, SUBJECT.SEMESTER
+ORDER BY LECTURER.SURNAME, LECTURER.NAME, SUBJECT.SEMESTER`,
+    explain: '<p>Соединяем преподавателей с предметами через <code>SUBJ_LECT</code>. Группируем по преподавателю и семестру, суммируем часы: <code>SUM(SUBJECT.HOUR)</code>.</p><p>В условии задачи опечатка «имени студента» — сортировать нужно по имени преподавателя.</p>',
+    checks: [
+      { label: 'JOIN и таблицы LECTURER, SUBJ_LECT, SUBJECT', all: [/\bjoin\b/, /\blecturer\b/, /\bsubj_lect\b/, /\bsubject\b/] },
+      { label: 'GROUP BY и SUM(HOUR)', all: [/\bgroup\s+by\b/, /sum\s*\(\s*(?:\w+\.)?hour\s*\)/] },
+      { label: 'Выводятся SURNAME, NAME, SEMESTER', all: [/\bsurname\b/, /\bname\b/, /\bsemester\b/] },
+      { label: 'Сортировка по SURNAME, NAME, SEMESTER', all: [/order\s+by[^;]*\bsurname\b/, /order\s+by[^;]*\bname\b/, /order\s+by[^;]*\bsemester\b/] }
+    ]
+  }
+];
+
+/* ==========================================================================
+   data_u.js — блок 16. Оператор UNION (10 задач)
+   ========================================================================== */
+window.SQL_Q_U = [
+  {
+    id: 'u1', block: 'u', num: 1,
+    prompt: 'Для каждого города выведите названия университетов с минимальным и максимальным для данного города рейтингом. Пометьте строки словами ‘min’ и ‘max’, поместив их в дополнительный столбец. Упорядочьте список по названиям университетов.',
+    expected: 'UNIV_NAME, CITY, RATING, TYPE',
+    reference:
+`SELECT UNIVERSITY.UNIV_NAME, UNIVERSITY.CITY, UNIVERSITY.RATING, 'max' AS "TYPE"
+FROM UNIVERSITY
+WHERE UNIVERSITY.RATING = (
+  SELECT MAX(UNIVERSITY_2.RATING)
+  FROM UNIVERSITY AS UNIVERSITY_2
+  WHERE UNIVERSITY_2.CITY = UNIVERSITY.CITY
+)
+UNION
+SELECT UNIVERSITY.UNIV_NAME, UNIVERSITY.CITY, UNIVERSITY.RATING, 'min' AS "TYPE"
+FROM UNIVERSITY
+WHERE UNIVERSITY.RATING = (
+  SELECT MIN(UNIVERSITY_2.RATING)
+  FROM UNIVERSITY AS UNIVERSITY_2
+  WHERE UNIVERSITY_2.CITY = UNIVERSITY.CITY
+)
+ORDER BY UNIV_NAME, "TYPE"`,
+    explain: '<p>Два запроса почти одинаковы: один выбирает университеты с <code>MAX(RATING)</code> в своём городе, второй — с <code>MIN(RATING)</code>. В каждом добавляется свой литеральный столбец-метка <code>\'max\'</code> / <code>\'min\'</code>.</p><p><code>UNION</code> объединяет строки; сортировка после <code>UNION</code> пишется <strong>один раз в конце</strong> и применяется ко всему результату. В PostgreSQL имя столбца из первого запроса (<code>UNIV_NAME</code>) доступно в <code>ORDER BY</code>.</p>',
+    checks: [
+      { label: 'Используется UNION', all: [/\bunion\b/] },
+      { label: 'Максимальный и минимальный рейтинг по городу (MAX и MIN в подзапросах)', all: [/max\s*\(\s*(?:\w+\.)?rating\s*\)/, /min\s*\(\s*(?:\w+\.)?rating\s*\)/, /\.city\s*=\s*[^;]*\.city/] },
+      { label: 'Метки max и min в выводе', all: [/'max'/, /'min'/] },
+      { label: 'Выводятся UNIV_NAME, CITY, RATING; сортировка по UNIV_NAME', all: [/\buniv_name\b/, /\bcity\b/, /\brating\b/, /order\s+by[^;]*univ_name/] }
+    ]
+  },
+  {
+    id: 'u2', block: 'u', num: 2,
+    prompt: "Выведите объединённый список студентов и преподавателей Воронежского государственного университета с соответствующими комментариями 'студент' или 'преподаватель'. Отсортируйте по фамилии и имени.",
+    expected: 'SURNAME, NAME, COMMENT',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, 'студент' AS COMMENT
+FROM STUDENT
+JOIN UNIVERSITY ON STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID
+WHERE UNIVERSITY.UNIV_NAME = 'Воронежский государственный университет'
+UNION ALL
+SELECT LECTURER.SURNAME, LECTURER.NAME, 'преподаватель'
+FROM LECTURER
+JOIN UNIVERSITY ON LECTURER.UNIV_ID = UNIVERSITY.UNIV_ID
+WHERE UNIVERSITY.UNIV_NAME = 'Воронежский государственный университет'
+ORDER BY SURNAME, NAME`,
+    explain: '<p>Объединяем два запроса с одинаковым числом столбцов: фамилия, имя, комментарий. В каждом ветви — свой литерал: <code>\'студент\'</code> или <code>\'преподаватель\'</code>.</p><p>Типы столбцов должны быть совместимы; имена столбцов результата берутся из <strong>первого</strong> запроса. <code>ORDER BY</code> — один раз в конце.</p>',
+    checks: [
+      { label: 'UNION/UNION ALL и обе таблицы: STUDENT, LECTURER', all: [/\bunion\b/, /\bstudent\b/, /\blecturer\b/] },
+      { label: 'Фильтр по Воронежскому государственному университету', all: [/воронежский государственный университет/, /\buniversity\b/] },
+      { label: 'Метки «студент» и «преподаватель»', all: [/'студент'/, /'преподаватель'/] },
+      { label: 'Сортировка по SURNAME и NAME', all: [/order\s+by[^;]*\bsurname\b/, /order\s+by[^;]*\bname\b/] }
+    ]
+  },
+  {
+    id: 'u3', block: 'u', num: 3,
+    prompt: "Напишите запрос, который выдаёт информацию о количестве студентов в каждой группе успеваемости. Ожидаемые столбцы: «Успеваемость», «Количество». Категории: «Успевает» — студенты, которые не имеют оценок меньше 3; «Не успевает» — получившие хотя бы одну оценку меньше 3; «Не сдавал» — записи есть в STUDENT, но отсутствуют в EXAM_MARKS. Отсортируйте результат по столбцу «Количество».",
+    expected: 'Успеваемость, Количество (например: Не сдавал 7, Успевает 983, Не успевает 4384)',
+    reference:
+`SELECT 'Не сдавал' AS "Успеваемость", COUNT(*) AS "Количество"
+FROM STUDENT
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+)
+UNION ALL
+SELECT 'Успевает', COUNT(*)
+FROM STUDENT
+WHERE EXISTS (
+  SELECT 1
+  FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+)
+AND NOT EXISTS (
+  SELECT 1
+  FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+    AND EXAM_MARKS.MARK < 3
+)
+UNION ALL
+SELECT 'Не успевает', COUNT(DISTINCT STUDENT.STUDENT_ID)
+FROM STUDENT
+JOIN EXAM_MARKS ON STUDENT.STUDENT_ID = EXAM_MARKS.STUDENT_ID
+WHERE EXAM_MARKS.MARK < 3
+ORDER BY "Количество"`,
+    explain: '<p>Категории взаимоисключающие, поэтому удобно сделать три отдельных подсчёта и объединить их <code>UNION ALL</code>.</p><ul><li><strong>Не сдавал</strong> — <code>NOT EXISTS</code> по <code>EXAM_MARKS</code>.</li><li><strong>Успевает</strong> — экзамены есть (<code>EXISTS</code>) и нет ни одной оценки <code>&lt; 3</code> (<code>NOT EXISTS ... MARK &lt; 3</code>). Если не потребовать наличие экзаменов, сюда попадут и «не сдавал».</li><li><strong>Не успевает</strong> — <code>EXISTS ... MARK &lt; 3</code>; <code>COUNT(DISTINCT STUDENT_ID)</code> не даст посчитать студента дважды.</li></ul><p>Сортировка по псевдониму <code>"Количество"</code> упорядочит итоговые строки по возрастанию.</p>',
+    checks: [
+      { label: 'UNION и три категории: не сдавал / успевает / не успевает', all: [/\bunion\b/, /'не сдавал'/, /'успевает'/, /'не успевает'/] },
+      { label: 'Три подсчёта COUNT', countAtLeast: [{ re: /count\s*\(/g, n: 3 }] },
+      { label: 'EXISTS / NOT EXISTS и фильтр MARK < 3', all: [/\bexists\s*\(/, /not\s+exists\s*\(/, /\bmark\s*<\s*3\b/], countAtLeast: [{ re: /not\s+exists\s*\(/g, n: 2 }] },
+      { label: 'Сортировка по количеству', any: [/order\s+by\s+(?:2|"количество"|количество)/] }
+    ]
+  },
+  {
+    id: 'u4', block: 'u', num: 4,
+    prompt: "Для каждого курса выведите фамилии студентов, получающих минимальные и максимальные на их курсе стипендии. Пометьте строки словами 'min' и 'max', поместив их в дополнительный столбец. Отсортируйтесь по курсу и стипендии, фамилии и имени.",
+    expected: 'KURS, SURNAME, NAME, STIPEND, метка min/max',
+    reference:
+`SELECT STUDENT.KURS, STUDENT.SURNAME, STUDENT.NAME, STUDENT.STIPEND, 'max' AS "тип"
+FROM STUDENT
+WHERE STUDENT.STIPEND = (
+  SELECT MAX(STUDENT_2.STIPEND)
+  FROM STUDENT AS STUDENT_2
+  WHERE STUDENT_2.KURS = STUDENT.KURS
+)
+UNION ALL
+SELECT STUDENT.KURS, STUDENT.SURNAME, STUDENT.NAME, STUDENT.STIPEND, 'min' AS "тип"
+FROM STUDENT
+WHERE STUDENT.STIPEND = (
+  SELECT MIN(STUDENT_2.STIPEND)
+  FROM STUDENT AS STUDENT_2
+  WHERE STUDENT_2.KURS = STUDENT.KURS
+)
+ORDER BY KURS, STIPEND, SURNAME, NAME`,
+    explain: '<p>Для каждого курса находим максимум и минимум стипендии коррелированными подзапросами и выбираем всех студентов с такими стипендиями. Пятый столбец — метка <code>\'max\'</code> или <code>\'min\'</code>.</p><p><code>UNION ALL</code> сохранит обе строки, даже если минимальная и максимальная стипендия совпадают. Сортировка по курсу, стипендии, фамилии и имени.</p>',
+    checks: [
+      { label: 'UNION и таблица STUDENT', all: [/\bunion\b/, /\bstudent\b/] },
+      { label: 'Максимум и минимум стипендии по курсу', all: [/max\s*\(\s*(?:\w+\.)?stipend\s*\)/, /min\s*\(\s*(?:\w+\.)?stipend\s*\)/, /\bkurs\b/] },
+      { label: 'Метки max и min', all: [/'max'/, /'min'/] },
+      { label: 'Сортировка по KURS, STIPEND, SURNAME, NAME', all: [/order\s+by[^;]*\bkurs\b/, /order\s+by[^;]*\bstipend\b/, /order\s+by[^;]*\bsurname\b/, /order\s+by[^;]*\bname\b/] }
+    ]
+  },
+  {
+    id: 'u5', block: 'u', num: 5,
+    prompt: 'Для каждого курса выведите только фамилии самого старшего и самого младшего студентов. Пометьте строки словами ‘младший’ и ‘старший’, поместив их в дополнительный столбец с именем AGE. Упорядочить список по полю KURS, BIRTHDAY.',
+    expected: 'KURS, SURNAME, BIRTHDAY, AGE',
+    reference:
+`SELECT STUDENT.KURS, STUDENT.SURNAME, STUDENT.BIRTHDAY, 'старший' AS AGE
+FROM STUDENT
+WHERE STUDENT.BIRTHDAY = (
+  SELECT MIN(STUDENT_2.BIRTHDAY)
+  FROM STUDENT AS STUDENT_2
+  WHERE STUDENT_2.KURS = STUDENT.KURS
+)
+UNION ALL
+SELECT STUDENT.KURS, STUDENT.SURNAME, STUDENT.BIRTHDAY, 'младший' AS AGE
+FROM STUDENT
+WHERE STUDENT.BIRTHDAY = (
+  SELECT MAX(STUDENT_2.BIRTHDAY)
+  FROM STUDENT AS STUDENT_2
+  WHERE STUDENT_2.KURS = STUDENT.KURS
+)
+ORDER BY KURS, BIRTHDAY`,
+    explain: '<p>Самый старший — минимальная дата рождения, самый младший — максимальная. Для каждого курса подзапросы возвращают <code>MIN(BIRTHDAY)</code> и <code>MAX(BIRTHDAY)</code>; внешние запросы выбирают студентов с этими датами.</p><p>Столбец с меткой называется <code>AGE</code>. Сортировка по курсу и дате рождения сама поставит старших раньше младших.</p>',
+    checks: [
+      { label: 'UNION и таблица STUDENT', all: [/\bunion\b/, /\bstudent\b/] },
+      { label: 'Минимальная и максимальная дата рождения по курсу', all: [/min\s*\(\s*(?:\w+\.)?birthday\s*\)/, /max\s*\(\s*(?:\w+\.)?birthday\s*\)/, /\bkurs\b/] },
+      { label: 'Метки «старший» и «младший» (столбец AGE)', all: [/'старший'/, /'младший'/], any: [/\bas\s+age\b/, /as\s+"age"/] },
+      { label: 'Сортировка по KURS и BIRTHDAY', all: [/order\s+by[^;]*\bkurs\b/, /order\s+by[^;]*\bbirthday\b/] }
+    ]
+  },
+  {
+    id: 'u6', block: 'u', num: 6,
+    prompt: 'Напишите запрос для получения полного списка университетов вместе с фамилиями студентов, которые в них учатся. Для университетов, не имеющих студентов, поместите в список фразу ‘Студентов нет’. Упорядочить по полю UNIV_NAME.',
+    expected: 'UNIV_NAME, SURNAME, NAME',
+    reference:
+`SELECT UNIVERSITY.UNIV_NAME, STUDENT.SURNAME, STUDENT.NAME
+FROM UNIVERSITY
+JOIN STUDENT ON UNIVERSITY.UNIV_ID = STUDENT.UNIV_ID
+UNION ALL
+SELECT UNIVERSITY.UNIV_NAME, 'Студентов нет' AS SURNAME, NULL AS NAME
+FROM UNIVERSITY
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM STUDENT
+  WHERE STUDENT.UNIV_ID = UNIVERSITY.UNIV_ID
+)
+ORDER BY UNIV_NAME`,
+    explain: '<p>«Полный список» = университеты со студентами + университеты без студентов. В UNION-варианте первая ветвь соединяет университеты со студентами, вторая добавляет университеты, для которых <code>NOT EXISTS</code> студентов, с фразой <code>\'Студентов нет\'</code> во втором столбце и <code>NULL</code> в третьем.</p><p>Тот же результат даёт <code>LEFT JOIN</code> + <code>COALESCE(STUDENT.SURNAME, \'Студентов нет\')</code>. Оба варианта допустимы.</p>',
+    checks: [
+      { label: 'UNION или LEFT JOIN + COALESCE', any: [/\bunion\b/, /\bcoalesce\s*\(/] },
+      { label: 'Фраза «Студентов нет»', all: [/студентов нет/] },
+      { label: 'Таблицы UNIVERSITY, STUDENT и связь по UNIV_ID', all: [/\buniversity\b/, /\bstudent\b/, /\buniv_id\b/] },
+      { label: 'Добавлены университеты без студентов (NOT EXISTS или LEFT JOIN)', any: [/not\s+exists\s*\(/, /left\s+(?:outer\s+)?join/] },
+      { label: 'Выводятся UNIV_NAME, SURNAME, NAME; сортировка по UNIV_NAME', all: [/\buniv_name\b/, /\bsurname\b/, /\bname\b/, /order\s+by[^;]*univ_name/] }
+    ]
+  },
+  {
+    id: 'u7', block: 'u', num: 7,
+    prompt: 'Напишите запрос для получения полного списка университетов вместе с фамилиями преподавателей, в них работающих. Для университетов, для которых преподаватели в базе не указаны, поместите в список фразу ‘Преподавателей нет’. Упорядочить по полю UNIV_NAME.',
+    expected: 'UNIV_NAME, SURNAME, NAME',
+    reference:
+`SELECT UNIVERSITY.UNIV_NAME, LECTURER.SURNAME, LECTURER.NAME
+FROM UNIVERSITY
+JOIN LECTURER ON UNIVERSITY.UNIV_ID = LECTURER.UNIV_ID
+UNION ALL
+SELECT UNIVERSITY.UNIV_NAME, 'Преподавателей нет' AS SURNAME, NULL AS NAME
+FROM UNIVERSITY
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM LECTURER
+  WHERE LECTURER.UNIV_ID = UNIVERSITY.UNIV_ID
+)
+ORDER BY UNIV_NAME`,
+    explain: '<p>Аналогично задаче 6, но с <code>LECTURER</code>. Вторая ветвь <code>UNION ALL</code> нужна для университетов, у которых нет ни одного преподавателя: в столбец фамилии пишется <code>\'Преподавателей нет\'</code>.</p><p>Альтернатива — <code>LEFT JOIN LECTURER</code> + <code>COALESCE(LECTURER.SURNAME, \'Преподавателей нет\')</code>.</p>',
+    checks: [
+      { label: 'UNION или LEFT JOIN + COALESCE', any: [/\bunion\b/, /\bcoalesce\s*\(/] },
+      { label: 'Фраза «Преподавателей нет»', all: [/преподавателей нет/] },
+      { label: 'Таблицы UNIVERSITY, LECTURER и связь по UNIV_ID', all: [/\buniversity\b/, /\blecturer\b/, /\buniv_id\b/] },
+      { label: 'Добавлены университеты без преподавателей (NOT EXISTS или LEFT JOIN)', any: [/not\s+exists\s*\(/, /left\s+(?:outer\s+)?join/] },
+      { label: 'Выводятся UNIV_NAME, SURNAME, NAME; сортировка по UNIV_NAME', all: [/\buniv_name\b/, /\bsurname\b/, /\bname\b/, /order\s+by[^;]*univ_name/] }
+    ]
+  },
+  {
+    id: 'u8', block: 'u', num: 8,
+    prompt: "Создайте объединение двух запросов, которые выдают значения полей UNIV_NAME, CITY, RATING для всех университетов. Те из них, у которых рейтинг равен или выше 300, должны иметь комментарий ‘высокий’, все остальные — ‘низкий’. Отсортируйте по CITY, RATING, UNIV_NAME.",
+    expected: 'UNIV_NAME, CITY, RATING, COMMENT',
+    reference:
+`SELECT UNIVERSITY.UNIV_NAME, UNIVERSITY.CITY, UNIVERSITY.RATING, 'высокий' AS COMMENT
+FROM UNIVERSITY
+WHERE UNIVERSITY.RATING >= 300
+UNION ALL
+SELECT UNIVERSITY.UNIV_NAME, UNIVERSITY.CITY, UNIVERSITY.RATING, 'низкий' AS COMMENT
+FROM UNIVERSITY
+WHERE UNIVERSITY.RATING < 300
+ORDER BY CITY NULLS FIRST, RATING, UNIV_NAME`,
+    explain: '<p>Два непересекающихся условия: <code>RATING &gt;= 300</code> и <code>RATING &lt; 300</code>. Каждая ветвь добавляет свою метку — <code>\'высокий\'</code> или <code>\'низкий\'</code>. <code>UNION ALL</code> сохраняет все строки (они и так не пересекаются).</p><p>В эталоне университеты с пустым <code>CITY</code> идут первыми, поэтому в PostgreSQL добавлено <code>NULLS FIRST</code>.</p>',
+    checks: [
+      { label: 'UNION и таблица UNIVERSITY', all: [/\bunion\b/, /\buniversity\b/] },
+      { label: 'Условия RATING >= 300 и RATING < 300', all: [/\brating\s*>=\s*300\b/, /\brating\s*<\s*300\b/] },
+      { label: 'Метки «высокий» и «низкий»', all: [/'высокий'/, /'низкий'/] },
+      { label: 'Сортировка по CITY, RATING, UNIV_NAME', all: [/order\s+by[^;]*\bcity\b/, /order\s+by[^;]*\brating\b/, /order\s+by[^;]*\buniv_name\b/] }
+    ]
+  },
+  {
+    id: 'u9', block: 'u', num: 9,
+    prompt: "Напишите запрос, который выдаёт список фамилий студентов (SURNAME) с добавочным столбцом GRADE. Правила заполнения GRADE: 'успевает' — у студентов, имеющих все положительные оценки (MARK > 2); 'не успевает' — для сдававших экзамены, но имеющих хотя бы одну неудовлетворительную оценку (MARK < 3); 'не сдавал' — для студентов, записи которых присутствуют в таблице STUDENT, но отсутствуют в таблице EXAM_MARKS. Отсортируйте результат по GRADE, затем по SURNAME.",
+    expected: 'SURNAME, GRADE',
+    reference:
+`SELECT STUDENT.SURNAME, 'не сдавал' AS GRADE
+FROM STUDENT
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+)
+UNION ALL
+SELECT STUDENT.SURNAME, 'не успевает' AS GRADE
+FROM STUDENT
+WHERE EXISTS (
+  SELECT 1
+  FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+    AND EXAM_MARKS.MARK < 3
+)
+UNION ALL
+SELECT STUDENT.SURNAME, 'успевает' AS GRADE
+FROM STUDENT
+WHERE EXISTS (
+  SELECT 1
+  FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+)
+AND NOT EXISTS (
+  SELECT 1
+  FROM EXAM_MARKS
+  WHERE EXAM_MARKS.STUDENT_ID = STUDENT.STUDENT_ID
+    AND EXAM_MARKS.MARK < 3
+)
+ORDER BY GRADE, SURNAME`,
+    explain: '<p>Три категории — три ветви <code>UNION ALL</code>. «Не сдавал» — нет записей в <code>EXAM_MARKS</code>; «не успевает» — есть хотя бы одна оценка <code>&lt; 3</code>; «успевает» — экзамены есть и нет ни одной оценки <code>&lt; 3</code>.</p><p>Сортировка по <code>GRADE</code>, затем по <code>SURNAME</code>; строки-дубликаты фамилий не удаляем, если это разные студенты.</p>',
+    checks: [
+      { label: 'UNION и три метки: не сдавал / не успевает / успевает', all: [/\bunion\b/, /'не сдавал'/, /'не успевает'/, /'успевает'/] },
+      { label: 'Условия: EXISTS / NOT EXISTS и MARK < 3', all: [/\bexists\s*\(/, /not\s+exists\s*\(/, /\bmark\s*<\s*3\b/] },
+      { label: 'Выводятся SURNAME и GRADE', all: [/\bsurname\b/, /\bgrade\b/] },
+      { label: 'Сортировка по GRADE и SURNAME', all: [/order\s+by[^;]*\bgrade\b/, /order\s+by[^;]*\bsurname\b/] }
+    ]
+  },
+  {
+    id: 'u10', block: 'u', num: 10,
+    prompt: "Выведите объединённый список студентов и преподавателей, живущих в Омске, с соответствующими комментариями 'студент' или 'преподаватель'. Отсортируйте по метке (4-е поле), фамилии и имени.",
+    expected: 'SURNAME, NAME, CITY, COMMENT',
+    reference:
+`SELECT STUDENT.SURNAME, STUDENT.NAME, STUDENT.CITY, 'студент' AS COMMENT
+FROM STUDENT
+WHERE STUDENT.CITY = 'Омск'
+UNION ALL
+SELECT LECTURER.SURNAME, LECTURER.NAME, LECTURER.CITY, 'преподаватель' AS COMMENT
+FROM LECTURER
+WHERE LECTURER.CITY = 'Омск'
+ORDER BY COMMENT, SURNAME, NAME`,
+    explain: '<p>Объединяем студентов и преподавателей с городом <code>\'Омск\'</code>. Оба запроса должны вернуть одинаковые по числу и типам столбцы: фамилия, имя, город, комментарий.</p><p><code>ORDER BY</code> в конце применяется ко всему объединению; можно также писать <code>ORDER BY 4, 1, 2</code>.</p>',
+    checks: [
+      { label: 'UNION и обе таблицы: STUDENT, LECTURER', all: [/\bunion\b/, /\bstudent\b/, /\blecturer\b/] },
+      { label: "Фильтр по городу 'Омск'", all: [/'омск'/] },
+      { label: 'Метки «студент» и «преподаватель»', all: [/'студент'/, /'преподаватель'/] },
+      { label: 'Сортировка по метке, фамилии и имени', any: [/order\s+by[^;]*\bcomment\b[^;]*\bsurname\b[^;]*\bname\b/, /order\s+by\s+4\s*,\s*1\s*,\s*2/] }
+    ]
+  }
+];
+
+/* ==========================================================================
+   sql_data.js — сборка блоков и вопросов
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  var all = [].concat(global.SQL_Q_J || [], global.SQL_Q_N || [], global.SQL_Q_U || []);
+  var blocks = [
+    { id: 'j', num: 12, title: 'Соединение таблиц без JOIN', short: 'Без JOIN', qs: (global.SQL_Q_J || []).map(function (q) { return q.id; }) },
+    { id: 'n', num: 13, title: 'Соединение таблиц с JOIN', short: 'JOIN', qs: (global.SQL_Q_N || []).map(function (q) { return q.id; }) },
+    { id: 'u', num: 16, title: 'Оператор UNION', short: 'UNION', qs: (global.SQL_Q_U || []).map(function (q) { return q.id; }) }
+  ];
+  global.SQL_DATA = { blocks: blocks, questions: all };
+  if (typeof module !== 'undefined' && module.exports) module.exports = global.SQL_DATA;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+/* ==========================================================================
+   sql_app.js — интерфейс SQL-тренажёра: теория, практика, прогресс
+   ========================================================================== */
+(function () {
+  'use strict';
+  var DATA = window.SQL_DATA;
+  var Core = window.SQLCore;
+  if (!DATA || !Core) return;
+
+  var STORAGE_KEY = 'sql_trainer_v1';
+  var ORDER = [];
+  var byId = {};
+  var blockById = {};
+  DATA.questions.forEach(function (q) { byId[q.id] = q; });
+  DATA.blocks.forEach(function (b) {
+    blockById[b.id] = b;
+    b.qs.forEach(function (id) {
+      if (byId[id] && ORDER.indexOf(id) === -1) ORDER.push(id);
+    });
+  });
+
+  var state = {
+    theme: 'light',
+    currentId: ORDER[0],
+    answers: {},
+    drafts: {},
+    revealed: {},
+    navCollapsed: typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 960px)').matches
+  };
+  var els = {};
+  var fmtNumber = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+  function fmt(n) { return fmtNumber.format(Number(n) || 0); }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function isAnswered(a) { return !!(a && a.result && a.result.status !== 'empty'); }
+  function statusLabel(status) {
+    return { correct: 'верно', partial: 'частично верно', incorrect: 'неверно', empty: 'пустой запрос' }[status] || 'не решён';
+  }
+  function statusIcon(status) {
+    return { correct: '✓', partial: '!', incorrect: '✕', empty: '–' }[status] || '?';
+  }
+  function statusHuman(status) {
+    return { correct: 'Верно!', partial: 'Есть замечания', incorrect: 'Пока не похоже на верный запрос', empty: 'Пустой запрос' }[status] || '';
+  }
+
+  /* ----------------------------- localStorage ----------------------------- */
+  function readStore() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function saveStore() {
+    try {
+      var answersPlain = {};
+      Object.keys(state.answers).forEach(function (id) {
+        answersPlain[id] = { value: state.answers[id].value };
+      });
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        v: 1, theme: state.theme, currentId: state.currentId,
+        answers: answersPlain, drafts: state.drafts
+      }));
+    } catch (e) { /* localStorage недоступен — работаем в памяти */ }
+  }
+  function loadStore() {
+    var saved = readStore();
+    if (!saved) return;
+    if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
+    if (saved.currentId && byId[saved.currentId]) state.currentId = saved.currentId;
+    if (saved.drafts && typeof saved.drafts === 'object') {
+      Object.keys(saved.drafts).forEach(function (id) {
+        if (byId[id]) state.drafts[id] = String(saved.drafts[id] == null ? '' : saved.drafts[id]);
+      });
+    }
+    if (saved.answers && typeof saved.answers === 'object') {
+      Object.keys(saved.answers).forEach(function (id) {
+        if (!byId[id]) return;
+        var entry = saved.answers[id];
+        var rawValue = entry && typeof entry === 'object' && 'value' in entry ? entry.value : entry;
+        var value = String(rawValue == null ? '' : rawValue);
+        state.answers[id] = { value: value, result: Core.evaluate(byId[id], value) };
+      });
+    }
+  }
+
+  /* --------------------------------- Тема --------------------------------- */
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    if (!els.themeToggle) return;
+    var dark = state.theme === 'dark';
+    els.themeToggle.textContent = dark ? '☀' : '☾';
+    els.themeToggle.setAttribute('aria-label', dark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    els.themeToggle.title = dark ? 'Светлая тема' : 'Тёмная тема';
+  }
+
+  /* ------------------------- Прокрутка без анимации ----------------------- */
+  function instantScroll(el, block) {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    try { el.scrollIntoView({ block: block || 'start' }); } catch (e) { el.scrollIntoView(true); }
+    root.style.scrollBehavior = prev;
+  }
+  function instantTop() {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = prev;
+  }
+
+  /* ------------------------- Роутинг theory / test ------------------------ */
+  function showView(route) {
+    if (!els.viewTheory || !els.viewTest) return;
+    els.viewTheory.hidden = route !== 'theory';
+    els.viewTest.hidden = route !== 'test';
+    document.body.setAttribute('data-view', route);
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      var active = btn.getAttribute('data-route') === route;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+  function handleHash() {
+    var hash = window.location.hash || '';
+    if (hash.indexOf('#test') === 0) {
+      var m = hash.match(/^#test\/([jnu]\d+)/);
+      if (m && byId[m[1]]) state.currentId = m[1];
+      if (!byId[state.currentId]) state.currentId = ORDER[0];
+      showView('test');
+      renderTest();
+      saveStore();
+      instantTop();
+      return;
+    }
+    showView('theory');
+    var target = null;
+    if (hash && hash !== '#theory') {
+      var id = hash.slice(1);
+      if (/^[A-Za-z][\w-]*$/.test(id)) target = document.getElementById(id);
+    }
+    if (target) {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () { instantScroll(target, 'start'); });
+      });
+      setActiveToc(target.classList.contains('theory-section') ? target.id : null);
+    } else {
+      instantTop();
+      var first = document.querySelector('.theory-section');
+      if (first) setActiveToc(first.id);
+    }
+  }
+  function go(route) {
+    var hash = route === 'test' ? '#test' : '#theory';
+    if (window.location.hash === hash) handleHash();
+    else window.location.hash = hash;
+  }
+  function setActiveToc(id) {
+    document.querySelectorAll('.toc-link').forEach(function (a) {
+      a.classList.toggle('active', !!id && a.getAttribute('href') === '#' + id);
+    });
+  }
+  var tocObserver = null;
+  function setupTocObserver() {
+    if (!('IntersectionObserver' in window)) return;
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.theory-section'));
+    tocObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActiveToc(entry.target.id);
+      });
+    }, { rootMargin: '-12% 0px -68% 0px', threshold: 0 });
+    sections.forEach(function (s) { tocObserver.observe(s); });
+  }
+
+  /* ------------------------------ Отрисовка ------------------------------- */
+  function renderStats() {
+    var answered = 0, correct = 0, partial = 0, incorrect = 0, earned = 0;
+    ORDER.forEach(function (id) {
+      var a = state.answers[id];
+      if (!isAnswered(a)) return;
+      answered++;
+      earned += a.result.earned;
+      if (a.result.status === 'correct') correct++;
+      else if (a.result.status === 'partial') partial++;
+      else if (a.result.status === 'incorrect') incorrect++;
+    });
+    var total = ORDER.length;
+    if (els.statsLine) els.statsLine.textContent = 'Пройдено ' + answered + ' из ' + total;
+    if (els.statsBar) els.statsBar.style.width = (answered / total * 100) + '%';
+    if (els.statCorrect) els.statCorrect.textContent = String(correct);
+    if (els.statPartial) els.statPartial.textContent = String(partial);
+    if (els.statWrong) els.statWrong.textContent = String(incorrect);
+    if (els.statScore) els.statScore.textContent = fmt(earned) + ' / ' + fmt(answered);
+    if (els.tabBadge) els.tabBadge.textContent = answered + '/' + total;
+    var pb = document.querySelector('.progress');
+    if (pb) pb.setAttribute('aria-valuenow', String(answered));
+  }
+  function refreshTabBadge() {
+    var answered = ORDER.filter(function (id) { return isAnswered(state.answers[id]); }).length;
+    if (els.tabBadge) els.tabBadge.textContent = answered + '/' + ORDER.length;
+  }
+  function renderNav() {
+    if (!els.questionNav) return;
+    var html = DATA.blocks.map(function (block) {
+      var buttons = block.qs.map(function (id) {
+        var q = byId[id];
+        if (!q) return '';
+        var a = state.answers[id];
+        var cls = 'qnav-btn';
+        if (isAnswered(a)) cls += ' ' + a.result.status;
+        if (id === state.currentId) cls += ' current';
+        var st = isAnswered(a) ? statusLabel(a.result.status) : 'не решён';
+        var title = 'Блок ' + block.num + ', задача ' + q.num + ' — ' + st;
+        return '<button type="button" class="' + cls + '" data-qid="' + id + '" title="' + esc(title) + '" aria-label="' + esc(title) + '"' + (id === state.currentId ? ' aria-current="true"' : '') + '>' + q.num + '</button>';
+      }).join('');
+      return '<div class="nav-group"><p class="nav-group-title">' + String(block.num) + '. ' + esc(block.title) + '</p><div class="qnav">' + buttons + '</div></div>';
+    }).join('');
+    els.questionNav.innerHTML = html;
+    if (els.navBody) els.navBody.classList.toggle('collapsed', !!state.navCollapsed);
+    if (els.navToggle) {
+      els.navToggle.textContent = state.navCollapsed ? 'Развернуть' : 'Свернуть';
+      els.navToggle.setAttribute('aria-expanded', state.navCollapsed ? 'false' : 'true');
+    }
+  }
+
+  function renderFeedback(q, r) {
+    if (!r) return '';
+    if (r.status === 'empty') {
+      return '<div class="feedback empty" tabindex="-1" role="status" aria-live="polite">' +
+        '<div class="feedback-head"><span class="feedback-icon" aria-hidden="true">–</span>' +
+        '<div><strong class="feedback-title">Пустой запрос</strong><span class="feedback-score">Введите SQL-запрос и нажмите «Проверить запрос».</span></div></div></div>';
+    }
+    var checksHtml = (r.checks || []).map(function (c) {
+      return '<li class="' + (c.ok ? 'good' : 'bad') + '"><span class="sql-check-mark" aria-hidden="true">' + (c.ok ? '✓' : '✕') + '</span><span>' + esc(c.label) + '</span></li>';
+    }).join('');
+    return '<div class="feedback ' + r.status + '" tabindex="-1" role="status" aria-live="polite">' +
+      '<div class="feedback-head"><span class="feedback-icon" aria-hidden="true">' + statusIcon(r.status) + '</span>' +
+      '<div><strong class="feedback-title">' + statusHuman(r.status) + '</strong>' +
+      '<span class="feedback-score">Пройдено проверок: ' + r.passed + ' из ' + r.total + '</span></div></div>' +
+      '<ul class="sql-checks">' + checksHtml + '</ul>' +
+      '<p class="hint-line">Автопроверка не выполняет SQL, а сверяет ключевые элементы запроса. Сравните свой запрос с эталоном ниже.</p></div>';
+  }
+
+  function renderSolution(q) {
+    return '<div class="solution-block" id="solutionBlock">' +
+      '<div class="solution-head"><h4>Эталонный SQL</h4>' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-action="copy-sql">Скопировать</button></div>' +
+      '<pre class="sql-code"><code id="refSql">' + esc(q.reference) + '</code></pre>' +
+      '<div class="explain"><h4>Почему так</h4>' + q.explain + '</div></div>';
+  }
+
+  function renderCompletionBanner() {
+    var total = ORDER.length;
+    var answered = 0, earned = 0, correct = 0, partial = 0, incorrect = 0;
+    ORDER.forEach(function (id) {
+      var a = state.answers[id];
+      if (!isAnswered(a)) return;
+      answered++; earned += a.result.earned;
+      if (a.result.status === 'correct') correct++;
+      else if (a.result.status === 'partial') partial++;
+      else if (a.result.status === 'incorrect') incorrect++;
+    });
+    if (answered < total) return '';
+    var pct = Math.round(earned / total * 100);
+    var message = pct >= 90 ? 'Отлично! SQL-практика освоена.' :
+      pct >= 75 ? 'Хороший результат — осталось подчистить детали.' :
+      pct >= 55 ? 'Неплохо, но стоит вернуться к слабым задачам.' :
+      'Есть смысл перечитать теорию и пройти задачи заново.';
+    var errors = partial + incorrect;
+    return '<div class="result-banner card">' +
+      '<div><h2>' + message + '</h2><p>Итог: ' + fmt(earned) + ' из ' + total + ' (' + pct + '%). Верно: ' + correct + ', частично: ' + partial + ', ошибок: ' + incorrect + '.</p></div>' +
+      '<div class="result-actions">' +
+      '<button type="button" class="btn btn-secondary" data-action="retry-errors"' + (errors === 0 ? ' disabled' : '') + '>' + (errors ? 'Повторить ошибки (' + errors + ')' : 'Ошибок нет') + '</button>' +
+      '<button type="button" class="btn btn-primary" data-action="reset-all">Пройти заново</button>' +
+      '</div></div>';
+  }
+
+  function renderQuestionCard() {
+    var q = byId[state.currentId] || byId[ORDER[0]];
+    if (!q) return;
+    state.currentId = q.id;
+    var idx = ORDER.indexOf(q.id);
+    var total = ORDER.length;
+    var block = blockById[q.block] || { num: '?', title: 'Блок', qs: [] };
+    var saved = state.answers[q.id] || null;
+    var checked = !!saved;
+    var value = checked ? saved.value : (state.drafts[q.id] != null ? state.drafts[q.id] : '');
+    var showSolution = (checked && saved.result.status !== 'empty') || (!checked && !!state.revealed[q.id]);
+    var card = '<article class="question-card card" id="questionCard" tabindex="-1">' +
+      '<header class="q-head"><div class="q-meta">' +
+      '<span class="q-pill topic">Блок ' + esc(block.num) + ' · ' + esc(block.title) + '</span>' +
+      '<span class="q-pill orig">Задача ' + q.num + ' из ' + (block.qs.length || '?') + '</span>' +
+      '<span class="q-pill type">SQL-запрос</span>' +
+      '</div><span class="q-position">Вопрос ' + (idx + 1) + ' из ' + total + '</span></header>' +
+      '<div class="q-prompt">' + q.prompt + '</div>' +
+      (q.expected ? '<div class="sql-expected"><strong>Ожидаемые столбцы:</strong> ' + esc(q.expected) + '</div>' : '') +
+      '<div class="q-answer">' +
+      '<div class="sql-answer-head"><label class="sql-label" for="sqlInput">Ваш SQL-запрос</label>' +
+      (!checked ? '<button type="button" class="link-btn" data-action="toggle-solution">' + (state.revealed[q.id] ? 'Скрыть эталон' : 'Показать эталон') + '</button>' : '') +
+      '</div>' +
+      '<textarea id="sqlInput" class="sql-editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="SELECT ... FROM ... WHERE ..." aria-label="Ваш SQL-запрос"' + (checked ? ' disabled' : '') + '>' + esc(value) + '</textarea>' +
+      '<p class="hint-line">Пишите SQL в свободной форме. Автопроверка смотрит ключевые элементы запроса, а эталон и разбор появятся ниже.</p>' +
+      '</div>' +
+      renderFeedback(q, checked ? saved.result : null) +
+      (showSolution ? renderSolution(q) : '') +
+      '<div class="q-actions">' +
+      '<button type="button" class="btn btn-secondary" data-action="prev"' + (idx === 0 ? ' disabled' : '') + '>← Назад</button>' +
+      '<div class="spacer"></div>' +
+      (checked
+        ? '<button type="button" class="btn btn-secondary" data-action="retry">Изменить ответ</button>' +
+          '<button type="button" class="btn btn-primary" data-action="next"' + (idx === total - 1 ? ' disabled' : '') + '>Следующая задача →</button>'
+        : '<button type="button" class="btn btn-primary" data-action="check">Проверить запрос</button>' +
+          '<button type="button" class="btn btn-secondary" data-action="next"' + (idx === total - 1 ? ' disabled' : '') + '>Далее →</button>') +
+      '</div></article>';
+    els.testMain.innerHTML = renderCompletionBanner() + card;
+  }
+  function renderTest() {
+    if (!byId[state.currentId]) state.currentId = ORDER[0];
+    renderStats();
+    renderNav();
+    renderQuestionCard();
+  }
+  function scrollToCard(focus) {
+    var card = document.getElementById('questionCard');
+    if (!card) { instantTop(); return; }
+    instantScroll(card, 'start');
+    if (focus) { try { card.focus({ preventScroll: true }); } catch (e) { card.focus(); } }
+  }
+
+  /* -------------------------- Действия с ответом -------------------------- */
+  function collectCurrentAnswer() {
+    var ta = document.getElementById('sqlInput');
+    return ta ? ta.value : '';
+  }
+  function checkCurrent() {
+    var q = byId[state.currentId];
+    if (!q) return;
+    var value = collectCurrentAnswer();
+    var result = Core.evaluate(q, value);
+    state.answers[q.id] = { value: value, result: result };
+    delete state.drafts[q.id];
+    delete state.revealed[q.id];
+    saveStore();
+    renderTest();
+    var fb = els.testMain.querySelector('.feedback');
+    if (fb) {
+      try { fb.focus({ preventScroll: true }); } catch (e) { fb.focus(); }
+      instantScroll(fb, 'nearest');
+    }
+  }
+  function toggleSolution() {
+    var q = byId[state.currentId];
+    if (!q || state.answers[q.id]) return;
+    var ta = document.getElementById('sqlInput');
+    if (ta) state.drafts[q.id] = ta.value;
+    state.revealed[q.id] = !state.revealed[q.id];
+    saveStore();
+    renderTest();
+    if (state.revealed[q.id]) {
+      window.requestAnimationFrame(function () {
+        var sb = document.getElementById('solutionBlock');
+        if (sb) instantScroll(sb, 'nearest');
+      });
+    }
+  }
+  function retryCurrent() {
+    var q = byId[state.currentId];
+    if (!q) return;
+    var saved = state.answers[q.id];
+    if (saved) state.drafts[q.id] = saved.value;
+    delete state.answers[q.id];
+    delete state.revealed[q.id];
+    saveStore();
+    renderTest();
+    var card = document.getElementById('questionCard');
+    if (card) {
+      instantScroll(card, 'start');
+      var ta = document.getElementById('sqlInput');
+      if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }
+    }
+  }
+  function moveQuestion(delta, focus) {
+    var idx = ORDER.indexOf(state.currentId);
+    var next = idx + delta;
+    if (next < 0 || next >= ORDER.length) return;
+    state.currentId = ORDER[next];
+    try { window.history.replaceState(null, '', '#test/' + state.currentId); } catch (e) {}
+    saveStore();
+    renderTest();
+    scrollToCard(focus !== false);
+  }
+  function openQuestionById(id, focus) {
+    if (!byId[id]) return;
+    state.currentId = id;
+    try { window.history.replaceState(null, '', '#test/' + id); } catch (e) {}
+    saveStore();
+    renderTest();
+    scrollToCard(focus !== false);
+  }
+  function resetProgress() {
+    var answered = Object.keys(state.answers).length;
+    if (answered > 0 && !window.confirm('Сбросить все ответы и начать практику заново?')) return;
+    state.answers = {};
+    state.drafts = {};
+    state.revealed = {};
+    state.currentId = ORDER[0];
+    saveStore();
+    renderTest();
+    instantTop();
+  }
+  function retryErrors() {
+    var errors = ORDER.filter(function (id) {
+      var a = state.answers[id];
+      return isAnswered(a) && a.result.status !== 'correct';
+    });
+    if (!errors.length) return;
+    errors.forEach(function (id) {
+      if (state.answers[id]) state.drafts[id] = state.answers[id].value;
+      delete state.answers[id];
+      delete state.revealed[id];
+    });
+    state.currentId = errors[0];
+    try { window.history.replaceState(null, '', '#test/' + state.currentId); } catch (e) {}
+    saveStore();
+    renderTest();
+    instantTop();
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copySql(btn) {
+    var code = document.getElementById('refSql');
+    var text = code ? code.textContent : '';
+    if (!text) return;
+    function done(ok) {
+      btn.textContent = ok ? 'Скопировано ✓' : 'Выделите SQL вручную';
+      window.setTimeout(function () { btn.textContent = 'Скопировать'; }, 1600);
+    }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+      } else {
+        done(fallbackCopy(text));
+      }
+    } catch (e) { done(fallbackCopy(text)); }
+  }
+
+  /* --------------------------------- События ------------------------------ */
+  function bindEvents() {
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { go(btn.getAttribute('data-route')); });
+    });
+    if (els.themeToggle) {
+      els.themeToggle.addEventListener('click', function () {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveStore();
+      });
+    }
+    if (els.navToggle) {
+      els.navToggle.addEventListener('click', function () {
+        state.navCollapsed = !state.navCollapsed;
+        renderNav();
+      });
+    }
+    if (els.resetProgress) els.resetProgress.addEventListener('click', resetProgress);
+
+    document.addEventListener('click', function (e) {
+      var navBtn = e.target.closest('.qnav-btn[data-qid]');
+      if (navBtn) {
+        openQuestionById(navBtn.getAttribute('data-qid'), true);
+        return;
+      }
+      var actionBtn = e.target.closest('[data-action]');
+      if (actionBtn && els.testMain && els.testMain.contains(actionBtn)) {
+        var action = actionBtn.getAttribute('data-action');
+        if (action === 'check') checkCurrent();
+        else if (action === 'retry') retryCurrent();
+        else if (action === 'next') moveQuestion(1, true);
+        else if (action === 'prev') moveQuestion(-1, true);
+        else if (action === 'toggle-solution') toggleSolution();
+        else if (action === 'copy-sql') copySql(actionBtn);
+        else if (action === 'retry-errors') retryErrors();
+        else if (action === 'reset-all') resetProgress();
+      }
+    });
+    if (els.testMain) {
+      els.testMain.addEventListener('input', function (e) {
+        if (!e.target || e.target.id !== 'sqlInput') return;
+        if (state.answers[state.currentId]) return;
+        state.drafts[state.currentId] = e.target.value;
+        saveStore();
+      });
+    }
+    window.addEventListener('hashchange', handleHash);
+  }
+
+  /* ---------------------------------- Старт ------------------------------- */
+  function init() {
+    els = {
+      viewTheory: document.getElementById('view-theory'),
+      viewTest: document.getElementById('view-test'),
+      testMain: document.getElementById('testMain'),
+      statsLine: document.getElementById('statsLine'),
+      statsBar: document.getElementById('statsBar'),
+      statCorrect: document.getElementById('statCorrect'),
+      statPartial: document.getElementById('statPartial'),
+      statWrong: document.getElementById('statWrong'),
+      statScore: document.getElementById('statScore'),
+      tabBadge: document.getElementById('tabBadge'),
+      questionNav: document.getElementById('questionNav'),
+      navBody: document.getElementById('navBody'),
+      navToggle: document.getElementById('navToggle'),
+      resetProgress: document.getElementById('resetProgress'),
+      themeToggle: document.getElementById('themeToggle')
+    };
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      var s = readStore();
+      if (!s || !s.theme) state.theme = 'dark';
+    }
+    loadStore();
+    applyTheme();
+    bindEvents();
+    setupTocObserver();
+    refreshTabBadge();
+    handleHash();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+  </script>
+</body>
+</html>
